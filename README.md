@@ -1,0 +1,42 @@
+# Twiggy Genie
+
+A local food-discovery and ordering prototype built from the supplied Twiggy dataset. Browse restaurants, set dietary preferences, chat with Genie, review a cart and follow a simulated delivery.
+
+## Run locally
+
+Install Node.js 24 or newer, then run from this directory.
+
+```sh
+npm start
+```
+
+Open `http://127.0.0.1:3000`. No package installation or model API key is required. The server listens on the local machine. Set the `PORT` environment variable to change the port.
+
+## Features
+
+- Responsive restaurant discovery with cuisine, rating, vegetarian and delivery-time filters.
+- Original illustrated food artwork, menu browsing, a live cart and order review.
+- Delivery profiles with city, address, diet, allergens and default budget.
+- Scripted Genie conversation with quantity changes, lower-spice swaps, cart previews and confirmation.
+- Dietary and allergen filtering in the commerce layer, closed-restaurant checks and a second confirmation for totals above ₹2,000.
+- Simulated order progression and cancellation before dispatch.
+- A local JSON-RPC tools endpoint at `/mcp` with the eight commerce tools.
+
+## Verification
+
+```sh
+npm test
+node evaluate.js
+```
+
+The evaluator runs all 40 supplied intents against the scripted agent and writes `eval-results.json`. The recorded run achieved 35/40 successes, zero observed constraint violations, 2.25 average tool calls and approximately 1.18 ms average in-process latency. There is no model usage cost. Timing varies by machine. These figures describe the local harness and do not establish production safety or external MCP compatibility.
+
+The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or dessert is unavailable under the current city and dietary constraints. The harness scores these as failures because it expects a matching cart. A future evaluation should distinguish unavailable inventory from an incorrect refusal.
+
+## Scope and deployment status
+
+This is a single-profile local prototype. Profiles, carts and orders persist in `runtime-data/twiggy.sqlite`. Set `TWIGGY_DATA_DIR` to choose another directory. Addresses are stored as text, and ETA uses city-center coordinates unless coordinates are supplied programmatically. Genie uses deterministic language rules, without an external LLM.
+
+The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint is intended for development and has not been verified with an external MCP client. This project is not ready for public deployment or the requested authenticated evaluation. No public repository or live deployment has been created.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.

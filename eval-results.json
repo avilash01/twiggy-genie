@@ -1,0 +1,292 @@
+{
+  "summary": {
+    "tasks": 40,
+    "successes": 35,
+    "constraint_violations": 0,
+    "average_tool_calls": 2.25,
+    "average_latency_ms": 1.18,
+    "llm_cost_inr": 0
+  },
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "calls": 5,
+      "latency_ms": 7
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "calls": 5,
+      "latency_ms": 2
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 2
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 1
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 3
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "calls": 5,
+      "latency_ms": 1
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 1
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 4
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 1
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "calls": 5,
+      "latency_ms": 1
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 2
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 1
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "calls": 5,
+      "latency_ms": 1
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "calls": 1,
+      "latency_ms": 0
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "calls": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "calls": 3,
+      "latency_ms": 1
+    }
+  ]
+}
