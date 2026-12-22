@@ -4,7 +4,7 @@
     "successes": 35,
     "constraint_violations": 0,
     "average_tool_calls": 2.25,
-    "average_latency_ms": 1.18,
+    "average_latency_ms": 0.65,
     "llm_cost_inr": 0
   },
   "results": [
@@ -13,14 +13,14 @@
       "success": true,
       "violations": [],
       "calls": 5,
-      "latency_ms": 7
+      "latency_ms": 4
     },
     {
       "id": 2,
       "success": true,
       "violations": [],
       "calls": 5,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 3,
@@ -41,14 +41,14 @@
       "success": false,
       "violations": [],
       "calls": 1,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 6,
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 3
+      "latency_ms": 1
     },
     {
       "id": 7,
@@ -76,7 +76,7 @@
       "success": true,
       "violations": [],
       "calls": 1,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 11,
@@ -90,14 +90,14 @@
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 4
+      "latency_ms": 1
     },
     {
       "id": 13,
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 14,
@@ -139,28 +139,28 @@
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 20,
       "success": false,
       "violations": [],
       "calls": 1,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 21,
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 22,
       "success": true,
       "violations": [],
       "calls": 5,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 23,
@@ -188,7 +188,7 @@
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 27,
@@ -216,7 +216,7 @@
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 31,
@@ -237,14 +237,14 @@
       "success": true,
       "violations": [],
       "calls": 3,
-      "latency_ms": 2
+      "latency_ms": 1
     },
     {
       "id": 34,
       "success": false,
       "violations": [],
       "calls": 1,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 35,
@@ -258,7 +258,7 @@
       "success": true,
       "violations": [],
       "calls": 5,
-      "latency_ms": 1
+      "latency_ms": 0
     },
     {
       "id": 37,

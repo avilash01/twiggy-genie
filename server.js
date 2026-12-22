@@ -5,6 +5,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {openStore} from './storage.js';
 import {createGenie} from './agent.js';
+import {handleMcpRequest} from './mcp.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const readJSON = async name => JSON.parse(await readFile(path.join(root,'data/twiggy_genie_v1',name+'.json'),'utf8'));
@@ -29,10 +30,10 @@ let store;
 const send=(res,code,obj)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(obj));};
 async function body(req){let s='';for await(const c of req)s+=c;return s?JSON.parse(s):{};}
 function menu(id,s){const r=byRestaurant.get(id);if(!r)throw Error('Restaurant not found');return {restaurant:r,dishes:dishes.filter(d=>d.restaurant_id===id).map(d=>({...d,available:r.is_open&&allowed(d,s.profile),eta:eta(d,r,s.profile)}))};}
-const toolDefs=[['search_restaurants','Search restaurants',{cuisine:'string',max_price:'number',rating:'number',max_eta:'number'}],['get_menu','Get a restaurant menu',{restaurant_id:'string'}],['add_to_cart','Add a dish',{dish_id:'string',quantity:'number'}],['view_cart','View the cart',{}],['preview_order','Preview the current cart',{}],['place_order','Place a previewed order',{confirmation_id:'string',extra_confirmation:'boolean'}],['track_order','Track an order',{order_id:'string'}],['cancel_order','Cancel an order',{order_id:'string'}]];
 function runTool(n,a,s){switch(n){case 'search_restaurants':return search(s,a);case 'get_menu':return menu(a.restaurant_id,s);case 'add_to_cart':return add(s,a.dish_id,a.quantity??1);case 'view_cart':return cart(s);case 'preview_order':return preview(s);case 'place_order':return place(s,a.confirmation_id,a.extra_confirmation);case 'track_order':{const o=s.orders.find(o=>o.id===a.order_id);if(!o)throw Error('Order not found');return status(o);}case 'cancel_order':{const o=s.orders.find(o=>o.id===a.order_id);if(!o)throw Error('Order not found');if(['OUT_FOR_DELIVERY','DELIVERED'].includes(status(o).status))throw Error('Order can no longer be cancelled');o.cancelled=true;return status(o);}default:throw Error('Unknown tool');}}
 export const genie=createGenie({dishes,restaurants,byDish,byRestaurant,allowed,eta,cart,runTool});
 export const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');const p=u.pathname;
+ if(p==='/mcp')return await handleMcpRequest(req,res,runTool,session);
  if(p==='/api/bootstrap')return send(res,200,{profile:session.profile,cities,restaurants:search(session),cart:cart(session),orders:session.orders.map(status)});
  if(p==='/api/menu')return send(res,200,menu(u.searchParams.get('id'),session));
  if(p==='/api/search')return send(res,200,search(session,Object.fromEntries(u.searchParams)));
@@ -41,7 +42,22 @@ export const server=http.createServer(async(req,res)=>{try{const u=new URL(req.u
  if(p==='/api/cart/update'&&req.method==='POST'){const b=await body(req);const x=session.cart.find(x=>x.id===b.id);if(x){if(b.quantity<=0)session.cart=session.cart.filter(y=>y!==x);else x.quantity=Math.min(20,Math.floor(b.quantity));}session.previews.clear();session.pending=null;return send(res,200,cart(session));}
  if(p==='/api/chat'&&req.method==='POST'){const b=await body(req);const result=genie(session,String(b.text||''));res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});for(const word of result.reply.match(/\S+\s*/g)||[]){res.write('data: '+JSON.stringify({word})+'\n\n');await new Promise(resolve=>setTimeout(resolve,12));}res.end('data: '+JSON.stringify({done:true,...result})+'\n\n');return;}
  if(p==='/api/orders')return send(res,200,session.orders.map(status));
- if(p==='/mcp'&&req.method==='POST'){const b=await body(req);let result;if(b.method==='initialize')result={protocolVersion:b.params?.protocolVersion||'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'twiggy-local-demo',version:'1.0.0'}};else if(b.method==='tools/list')result={tools:toolDefs.map(([name,description,fields])=>({name,description,inputSchema:{type:'object',properties:Object.fromEntries(Object.entries(fields).map(([k,type])=>[k,{type}])),required:Object.keys(fields).filter(k=>['restaurant_id','dish_id','confirmation_id','order_id'].includes(k))}}))};else if(b.method==='tools/call'){try{const v=runTool(b.params.name,b.params.arguments||{},session);result={content:[{type:'text',text:JSON.stringify(v)}]};}catch(e){result={isError:true,content:[{type:'text',text:e.message}]};}}else if(b.id===undefined){res.writeHead(202);res.end();return;}else return send(res,200,{jsonrpc:'2.0',id:b.id,error:{code:-32601,message:'Method not found'}});return send(res,200,{jsonrpc:'2.0',id:b.id,result});}
+ if(p==='/api/events'&&req.method==='GET'){
+   res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive'});
+   const seen=new Map();
+   const publish=()=>{
+     for(const order of session.orders){
+       const current=status(order);
+       if(seen.get(order.id)!==current.status){
+         seen.set(order.id,current.status);
+         res.write('event: order\ndata: '+JSON.stringify({id:order.id,status:current.status})+'\n\n');
+       }
+     }
+   };
+   publish();const timer=setInterval(publish,3000);
+   res.on('close',()=>clearInterval(timer));return;
+ }
+
  const file=p==='/'?'index.html':p.slice(1);if(file.includes('..'))return send(res,404,{error:'Not found'});const content=await readFile(path.join(root,'public',file));const ext=path.extname(file);res.writeHead(200,{'Content-Type':({'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'})[ext]||'application/octet-stream'});res.end(content);
  }catch(e){if(!res.headersSent)send(res,e.code==='ENOENT'?404:400,{error:e.message});}
  finally{if(req.method==='POST'&&store)store.save(session);}});

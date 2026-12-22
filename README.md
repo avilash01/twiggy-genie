@@ -7,10 +7,11 @@ A local food-discovery and ordering prototype built from the supplied Twiggy dat
 Install Node.js 24 or newer, then run from this directory.
 
 ```sh
+npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:3000`. No package installation or model API key is required. The server listens on the local machine. Set the `PORT` environment variable to change the port.
+Open `http://127.0.0.1:3000`. No model API key is required. The server listens on the local machine. Set the `PORT` environment variable to change the port.
 
 ## Features
 
@@ -20,7 +21,8 @@ Open `http://127.0.0.1:3000`. No package installation or model API key is requir
 - Scripted Genie conversation with quantity changes, lower-spice swaps, cart previews and confirmation.
 - Dietary and allergen filtering in the commerce layer, closed-restaurant checks and a second confirmation for totals above ₹2,000.
 - Simulated order progression and cancellation before dispatch.
-- A local JSON-RPC tools endpoint at `/mcp` with the eight commerce tools.
+- An official SDK Streamable HTTP endpoint at `/mcp` with eight tools and typed input and output schemas.
+- Live order updates in chat, repeat orders via “my usual”, and optional browser voice input and read-aloud.
 
 ## Verification
 
@@ -29,7 +31,9 @@ npm test
 node evaluate.js
 ```
 
-The evaluator runs all 40 supplied intents against the scripted agent and writes `eval-results.json`. The recorded run achieved 35/40 successes, zero observed constraint violations, 2.25 average tool calls and approximately 1.18 ms average in-process latency. There is no model usage cost. Timing varies by machine. These figures describe the local harness and do not establish production safety or external MCP compatibility.
+The test suite includes an official MCP SDK client connecting to the local HTTP endpoint and completing an order. Run it with the local server's port available to the test process.
+
+The evaluator runs all 40 supplied intents against the scripted agent and writes `eval-results.json`. The recorded run achieved 35/40 successes, zero observed constraint violations and 2.25 average tool calls. There is no model usage cost. Timing varies by machine. These figures describe the local harness.
 
 The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or dessert is unavailable under the current city and dietary constraints. The harness scores these as failures because it expects a matching cart. A future evaluation should distinguish unavailable inventory from an incorrect refusal.
 
@@ -37,6 +41,6 @@ The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or desser
 
 This is a single-profile local prototype. Profiles, carts and orders persist in `runtime-data/twiggy.sqlite`. Set `TWIGGY_DATA_DIR` to choose another directory. Addresses are stored as text, and ETA uses city-center coordinates unless coordinates are supplied programmatically. Genie uses deterministic language rules, without an external LLM.
 
-The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint is intended for development and has not been verified with an external MCP client. This project is not ready for public deployment or the requested authenticated evaluation. No public repository or live deployment has been created.
+The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint has been verified with the official SDK client. This project is not ready for public deployment or the requested authenticated evaluation.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.

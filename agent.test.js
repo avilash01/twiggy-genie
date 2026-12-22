@@ -10,3 +10,14 @@ test('clarification, quantity edit and confirmation form a conversation',()=>{
   assert.match(genie(session,'preview cart').reply,/Cart preview/);assert.equal(session.orders.length,0);
   genie(session,'yes');assert.equal(session.orders.length,1);
 });
+
+test('usual repeats a previous order for review',()=>{
+  const session=createSession({diet:'veg'});
+  genie(session,'Find something spicy under 300');
+  genie(session,'preview cart');genie(session,'yes');
+  assert.equal(session.orders.length,1);
+  const result=genie(session,'order my usual');
+  assert.match(result.reply,/preview cart/);
+  assert.equal(result.cart.total,session.orders[0].total);
+  assert.equal(session.orders.length,1);
+});

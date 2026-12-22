@@ -2,7 +2,9 @@ export function createGenie({dishes,restaurants,byDish,byRestaurant,allowed,eta,
   const allergens={peanut:['peanut','peanuts'],dairy:['dairy','milk'],gluten:['gluten'],soy:['soy'],egg:['egg'],tree_nut:['tree nut','tree nuts','tree_nut'],shellfish:['shellfish','prawn','prawns']};
   const foods=['dosa','biryani','paneer','rice','chicken','soup','noodles','thali','samosa','pizza','burger','chaat','prawn'];
   return function genie(s,input){
-    let t=input.toLowerCase().trim();
+    let t=input.toLowerCase().trim()
+      .replace(/kam teekha|kam tikha/g,'less spicy')
+      .replace(/do kar do|do karna/g,'make it two');
     const calls=[];
     const call=(name,args={})=>{calls.push(name);return runTool(name,args,s);};
     const answer=reply=>({reply,calls,cart:cart(s)});
@@ -40,6 +42,18 @@ export function createGenie({dishes,restaurants,byDish,byRestaurant,allowed,eta,
       if(!next)return answer('I could not find a less spicy option at this restaurant.');
       const quantity=item.quantity;s.cart=s.cart.filter(x=>x!==item);call('add_to_cart',{dish_id:next.id,quantity});s.pending=null;
       return answer(`Swapped ${old.name} for ${next.name}. Review your cart when ready.`);
+    }
+    if(/\busual\b|order again|repeat my last order/.test(t)){
+      const named=restaurants.find(r=>t.includes(r.name.toLowerCase()));
+      const previous=s.orders.find(o=>!o.cancelled&&(!named||o.items.some(d=>d.restaurant===named.name)));
+      if(!previous)return answer('I don’t have a previous order from that restaurant yet. What would you like?');
+      if(s.cart.length)return answer('Please clear your current cart before adding your usual.');
+      if(previous.total>s.profile.budget)return answer(`Your usual costs ₹${previous.total}, above your default budget. Please update your budget or choose another meal.`);
+      const available=previous.items.every(d=>allowed(d,s.profile)&&byRestaurant.get(d.restaurant_id)?.is_open);
+      if(!available)return answer('Your usual no longer matches your preferences or availability. What would you like instead?');
+      for(const dish of previous.items)call('add_to_cart',{dish_id:dish.id,quantity:dish.quantity});
+      s.pending=null;
+      return answer('I added your usual to the cart. Say “preview cart” to review.');
     }
     if(/^(something nice|anything|surprise me)[.! ]*$/.test(t)){
       s.clarification=t;return answer('What cuisine would you like?');

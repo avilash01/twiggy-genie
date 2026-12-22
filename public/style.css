@@ -4,3 +4,5 @@
 
 .brand-icon svg{width:26px;height:26px}.pin svg,.search svg{width:21px;height:21px;display:block}.search span{display:flex;align-items:center}.search svg{width:18px;height:18px}.pin{display:flex;align-items:center}.card-art img{filter:drop-shadow(0 4px 4px #72512b22)}
 .bubble{white-space:pre-line}
+.voice-controls{display:flex;gap:8px;margin-top:9px}.voice-controls button{border:0;background:transparent;color:#795539;font-size:11px;padding:3px 0;text-decoration:underline}.voice-controls button[aria-pressed=true]{color:#315c38;font-weight:700}
+.voice-controls{display:flex;gap:8px;margin-top:9px}.voice-controls button{border:0;background:transparent;color:#795539;font-size:11px;padding:3px 0;text-decoration:underline}.voice-controls button[aria-pressed=true]{color:#315c38;font-weight:700}
