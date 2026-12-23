@@ -21,3 +21,16 @@ test('usual repeats a previous order for review',()=>{
   assert.equal(result.cart.total,session.orders[0].total);
   assert.equal(session.orders.length,1);
 });
+
+test('an unavailable dish offers an alternative without ordering it',()=>{
+  const session=createSession({city:'Pune',diet:'veg',budget:400});
+  const result=genie(session,'order 10 paneer biryanis for the office');
+  assert.ok(session.suggestion);assert.match(result.reply,/instead\?/);
+  assert.equal(session.cart.length,0);
+  genie(session,'yes');assert.ok(session.cart.length);assert.equal(session.orders.length,0);
+  genie(session,'preview cart');
+  if(session.pending.requires_extra_confirmation){
+    assert.match(genie(session,'yes').reply,/confirm again/);assert.equal(session.orders.length,0);
+  }
+  genie(session,'yes');assert.equal(session.orders.length,1);
+});

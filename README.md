@@ -35,7 +35,7 @@ The test suite includes an official MCP SDK client connecting to the local HTTP 
 
 The evaluator runs all 40 supplied intents against the scripted agent and writes `eval-results.json`. The recorded run achieved 35/40 successes, zero observed constraint violations and 2.25 average tool calls. There is no model usage cost. Timing varies by machine. These figures describe the local harness.
 
-The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or dessert is unavailable under the current city and dietary constraints. The harness scores these as failures because it expects a matching cart. A future evaluation should distinguish unavailable inventory from an incorrect refusal.
+The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or dessert is unavailable under the current city and dietary constraints. Genie offers a priced alternative in four of these cases and asks for a change in the remaining case. The harness keeps these separate from fulfilled requests and records the responses in `eval-results.json`.
 
 ## Scope and deployment status
 
