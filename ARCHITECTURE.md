@@ -1,5 +1,39 @@
 # Architecture
 
+## Component diagram
+
+```mermaid
+flowchart LR
+  Browser[Web interface] --> API[Commerce routes]
+  Browser --> Chat[Genie chat]
+  Chat --> Tools[Commerce functions]
+  API --> Tools
+  MCP[MCP SDK endpoint] --> Tools
+  Tools --> Dataset[Restaurant and dish JSON]
+  Tools --> State[Local profile and cart]
+  State --> SQLite[SQLite persistence]
+  Tools --> Orders[Order simulator]
+  Orders --> SQLite
+  Orders --> Events[Order events]
+  Events --> Browser
+```
+
+## Data model
+
+| Record | Main fields | Relationship |
+|---|---|---|
+| Restaurant | ID, city, cuisine, coordinates, rating, open status | Has many dishes |
+| Dish | ID, restaurant ID, diet type, allergens, price, preparation time | Belongs to a restaurant |
+| Local profile | City, address, diet, allergens, budget | One shared local profile |
+| Cart item | Dish ID, quantity | References a dish |
+| Order | ID, item snapshot, total, creation time, cancellation state | Created from a cart preview |
+| Preview | ID, expiry, cart snapshot signature | Temporary, held in memory |
+
+## Trade-offs
+
+SQLite keeps local setup simple and persists the single profile and orders across restarts. The shared profile limits this build to local use.
+The deterministic parser works without a model service and covers a limited set of phrasings. The dataset has no street geocoder, so ETA defaults to city-center coordinates.
+
 ## Components
 
 The Node.js process serves the static interface, commerce routes and an official MCP SDK Streamable HTTP endpoint. The supplied JSON files provide restaurant and dish records with their original IDs.

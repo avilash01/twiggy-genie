@@ -13,6 +13,22 @@ npm start
 
 Open `http://127.0.0.1:3000`. No model API key is required. The server listens on the local machine. Set the `PORT` environment variable to change the port.
 
+Optional settings are listed in [`.env.example`](.env.example). The app reads environment variables from the process. Set them in your shell before running `npm start`.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Restaurant discovery, menus, cart and simulated orders | Local implementation |
+| Dietary filters and order previews | Local implementation |
+| MCP tools | Local SDK integration tested |
+| Streaming chat, order updates and voice controls | Local implementation |
+| Account signup, login and per-user MCP access | Pending |
+| Test logins and evaluation token endpoint | Unavailable |
+| Public live deployment | Pending |
+
+There are no test logins in the current build. See [AI_USAGE.md](AI_USAGE.md) for the development assistance log.
+
 ## Features
 
 - Responsive restaurant discovery with cuisine, rating, vegetarian and delivery-time filters.
