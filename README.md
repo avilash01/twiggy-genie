@@ -44,3 +44,4 @@ This is a single-profile local prototype. Profiles, carts and orders persist in 
 The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint has been verified with the official SDK client. This project is not ready for public deployment or the requested authenticated evaluation.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.
+The draft application description is in [SUBMISSION.md](SUBMISSION.md).

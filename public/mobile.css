@@ -1,0 +1,20 @@
+@media (max-width: 480px) {
+  .nav-wrap { padding: 10px 14px 0; gap: 6px; }
+  .brand { font-size: 24px; letter-spacing: -1.8px; }
+  .brand-icon { width: 27px; height: 27px; }
+  .brand-icon svg { width: 21px; height: 21px; }
+  .nav-actions { gap: 5px; }
+  .location { padding: 2px; gap: 4px; }
+  .location b { font-size: 12px; }
+  .location small { font-size: 9px; }
+  .pin svg { width: 16px; height: 16px; }
+  .avatar { width: 28px; height: 28px; font-size: 12px; }
+  nav { height: 36px; }
+  .hero { height: auto; min-height: 245px; }
+  .hero-copy { padding: 16px 12px; max-width: 76%; }
+  .hero h1 { font-size: clamp(26px, 8.4vw, 36px); letter-spacing: -1.5px; line-height: 1.02; }
+  .hero p { font-size: 12px; max-width: 175px; }
+  .hero-art { width: 43%; right: -8%; top: 17%; height: 80%; }
+  .section-head h2 { font-size: 25px; }
+  .search input { font-size: 12px; }
+}
