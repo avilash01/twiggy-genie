@@ -62,3 +62,4 @@ The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoi
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.
 The draft application description is in [SUBMISSION.md](SUBMISSION.md).
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the current hosting requirements and outstanding submission checks.
+See [MCP_TOOLS.md](MCP_TOOLS.md) for the local tool contract.
