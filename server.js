@@ -17,6 +17,15 @@ const byDish = new Map(dishes.map(d=>[d.id,d]));
 const centers = {Bengaluru:[12.9716,77.5946],Mumbai:[19.076,72.8777],Delhi:[28.6139,77.209],Hyderabad:[17.385,78.4867],Chennai:[13.0827,80.2707],Pune:[18.5204,73.8567]};
 export function distance(r,lat,lng){const rad=x=>x*Math.PI/180; const a=Math.sin(rad(lat-r.lat)/2)**2+Math.cos(rad(r.lat))*Math.cos(rad(lat))*Math.sin(rad(lng-r.lng)/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 export function eta(d,r,p){const [lat,lng]=centers[p.city]||centers.Bengaluru;return d.prep_minutes+Math.ceil(distance(r,p.lat??lat,p.lng??lng)*3+5);}
+export function coordinatePair(lat,lng){
+  const empty=v=>v===null||v===undefined||v==='';
+  if(empty(lat)&&empty(lng))return {lat:null,lng:null};
+  if(empty(lat)||empty(lng))throw Error('Enter both latitude and longitude, or leave both blank.');
+  const a=Number(lat),b=Number(lng);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||a < -90||a > 90||b < -180||b > 180)
+    throw Error('Latitude or longitude is outside its valid range.');
+  return {lat:a,lng:b};
+}
 export function allowed(d,p){return (p.diet==='nonveg'||(p.diet==='eggetarian'&&d.veg_type!=='nonveg')||(p.diet==='veg'&&d.veg_type==='veg')||(p.diet==='jain'&&d.veg_type==='veg'&&d.jain_friendly)) && !(p.allergens||[]).some(a=>d.allergens.includes(a));}
 export function createSession(profile={}){return {profile:{city:'Bengaluru',diet:'veg',allergens:[],budget:500,address:'Central Bengaluru',...profile},cart:[],orders:[],previews:new Map(),lastDish:null};}
 export function search(s,f={}){return restaurants.filter(r=>r.city===s.profile.city&&(!f.cuisine||r.cuisine.toLowerCase().includes(f.cuisine.toLowerCase()))&&(!f.rating||r.rating>=f.rating)&&(!f.open_only||r.is_open)).map(r=>{const matches=dishes.filter(d=>d.restaurant_id===r.id&&allowed(d,s.profile)&&(!f.max_price||d.price<=f.max_price)&&(!f.veg||d.veg_type==='veg')&&(!f.max_eta||eta(d,r,s.profile)<=f.max_eta));return {...r,matching:matches.length,veg_matching:matches.filter(d=>d.veg_type==='veg').length,min_eta:matches.length?Math.min(...matches.map(d=>eta(d,r,s.profile))):null};}).filter(r=>r.matching>0);}
@@ -37,7 +46,7 @@ export const server=http.createServer(async(req,res)=>{try{const u=new URL(req.u
  if(p==='/api/bootstrap')return send(res,200,{profile:session.profile,cities,restaurants:search(session),cart:cart(session),orders:session.orders.map(status)});
  if(p==='/api/menu')return send(res,200,menu(u.searchParams.get('id'),session));
  if(p==='/api/search')return send(res,200,search(session,Object.fromEntries(u.searchParams)));
- if(p==='/api/profile'&&req.method==='POST'){const b=await body(req);if(!cities.includes(b.city)||!['veg','jain','eggetarian','nonveg'].includes(b.diet))throw Error('Invalid profile');Object.assign(session.profile,{city:b.city,diet:b.diet,allergens:Array.isArray(b.allergens)?b.allergens:[],budget:Number(b.budget)||500,address:String(b.address||'')});session.cart=session.cart.filter(x=>allowed(byDish.get(x.id),session.profile)&&byRestaurant.get(byDish.get(x.id).restaurant_id).city===b.city);session.previews.clear();return send(res,200,{profile:session.profile,cart:cart(session)});}
+ if(p==='/api/profile'&&req.method==='POST'){const b=await body(req);if(!cities.includes(b.city)||!['veg','jain','eggetarian','nonveg'].includes(b.diet))throw Error('Invalid profile');Object.assign(session.profile,{city:b.city,diet:b.diet,allergens:Array.isArray(b.allergens)?b.allergens:[],budget:Number(b.budget)||500,address:String(b.address||''),...coordinatePair(b.lat,b.lng)});session.cart=session.cart.filter(x=>allowed(byDish.get(x.id),session.profile)&&byRestaurant.get(byDish.get(x.id).restaurant_id).city===b.city);session.previews.clear();return send(res,200,{profile:session.profile,cart:cart(session)});}
  if(p==='/api/action'&&req.method==='POST'){const b=await body(req);return send(res,200,runTool(b.name,b.args||{},session));}
  if(p==='/api/cart/update'&&req.method==='POST'){const b=await body(req);const x=session.cart.find(x=>x.id===b.id);if(x){if(b.quantity<=0)session.cart=session.cart.filter(y=>y!==x);else x.quantity=Math.min(20,Math.floor(b.quantity));}session.previews.clear();session.pending=null;return send(res,200,cart(session));}
  if(p==='/api/chat'&&req.method==='POST'){const b=await body(req);const result=genie(session,String(b.text||''));res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});for(const word of result.reply.match(/\S+\s*/g)||[]){res.write('data: '+JSON.stringify({word})+'\n\n');await new Promise(resolve=>setTimeout(resolve,12));}res.end('data: '+JSON.stringify({done:true,...result})+'\n\n');return;}

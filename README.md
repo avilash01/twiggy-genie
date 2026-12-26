@@ -55,9 +55,10 @@ The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or desser
 
 ## Scope and deployment status
 
-This is a single-profile local prototype. Profiles, carts and orders persist in `runtime-data/twiggy.sqlite`. Set `TWIGGY_DATA_DIR` to choose another directory. Addresses are stored as text, and ETA uses city-center coordinates unless coordinates are supplied programmatically. Genie uses deterministic language rules, without an external LLM.
+This is a single-profile local prototype. Profiles, carts and orders persist in `runtime-data/twiggy.sqlite`. Set `TWIGGY_DATA_DIR` to choose another directory. Enter optional latitude and longitude in the delivery profile for a location-specific ETA. Without them, ETA uses the city center. Address text is not geocoded. Genie uses deterministic language rules, without an external LLM.
 
 The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint has been verified with the official SDK client. This project is not ready for public deployment or the requested authenticated evaluation.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.
 The draft application description is in [SUBMISSION.md](SUBMISSION.md).
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the current hosting requirements and outstanding submission checks.
