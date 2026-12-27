@@ -175,6 +175,11 @@ export default function Home(){
       if(ev.done&&ev.reply)setMessages(m=>m.map((x,i)=>i===m.length-1?{...x,text:ev.reply!}:x));
       if(ev.error){setError(ev.error);setMessages(m=>m.map((x,i)=>i===m.length-1&&!x.text?{...x,text:"Genie couldn’t finish this request. Please check your cart before retrying."}:x));}
     }).then(()=>refresh().catch(()=>{})).catch(e=>{setError((e as Error).message);setMessages(m=>m.filter((x,i)=>i!==m.length-1||!!x.text));}).finally(()=>setBusy(false));}
+  function clearChat(){
+    if(busy||!messages.length)return;
+    if(!window.confirm("Clear your saved Genie conversation? Your cart and orders will stay unchanged."))return;
+    run(async()=>{await request<{cleared:boolean}>("/api/chat/clear",{});setMessages([]);setLogs([]);});
+  }
   function toggleVoice(){
     if(listening){recognition.current?.stop();setListening(false);return;}
     const w=window as SpeechWindow,Speech=w.SpeechRecognition||w.webkitSpeechRecognition;
@@ -220,7 +225,7 @@ export default function Home(){
           {!restaurants.length&&<p>No matching restaurants.</p>}{limit<restaurants.length&&<button className="outline more" onClick={()=>setLimit(limit+9)}>Show 9 more · {restaurants.length-limit} left</button>}
           </section>}
         <aside className="side">
-          <section className="panel chat-panel" id="chat-panel"><div className="panel-heading"><span className="genie-icon" aria-hidden="true">✦</span><div><div className="chat-kicker">YOUR FOOD ASSISTANT</div><h3>Genie chat</h3><p>{data.agent_mode==="llm"?"Find meals that fit your preferences":"Chat is currently unavailable"}</p></div></div>
+          <section className="panel chat-panel" id="chat-panel"><div className="panel-heading"><span className="genie-icon" aria-hidden="true">✦</span><div className="chat-heading-copy"><div className="chat-kicker">YOUR FOOD ASSISTANT</div><h3>Genie chat</h3><p>{data.agent_mode==="llm"?"Find meals that fit your preferences":"Chat is currently unavailable"}</p></div><button type="button" className="clear-chat" onClick={clearChat} disabled={busy||!messages.length}>Clear chat</button></div>
             {liveOrderUpdate&&page==="genie"&&<div className="live-order-note" role="status"><span>LIVE ORDER</span><strong>Order {liveOrderUpdate.id.slice(0,8)} · {liveOrderUpdate.status.replaceAll("_"," ")}</strong><button type="button" onClick={()=>setPage("orders")}>Track order →</button></div>}
             <div ref={messageList} className="messages overscroll-contain" role="log" aria-label="Genie conversation" aria-live="polite">{messages.length?messages.map((m,i)=><div key={i} className={"bubble "+(m.role==="user"?"user":"bot")}><span className="bubble-label">{m.role==="user"?"You":"Genie"}</span>{m.text?<ChatText text={m.text}/>:<span className="thinking">Genie is thinking…</span>}{m.role==="assistant"&&m.text&&<button type="button" className="speak-reply" onClick={()=>speak(m.text)} aria-label="Read Genie reply aloud">🔊 Listen</button>}</div>):<div className="chat-welcome"><span aria-hidden="true">✦</span><strong>What are you craving?</strong><p>Ask for a meal, a budget or a dietary preference. I can help you find options and review your cart.</p></div>}</div>
             <div className="suggestions" aria-label="Suggested prompts"><button disabled={busy||data.agent_mode!=="llm"} onClick={()=>send("Find something spicy under 300")}>Spicy under ₹300</button><button disabled={busy||data.agent_mode!=="llm"} onClick={()=>send("Find a quick vegetarian meal")}>Quick vegetarian</button></div>

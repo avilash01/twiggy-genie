@@ -11,6 +11,9 @@
 }
 
 .chat-panel .panel-heading{align-items:center;gap:12px}
+.chat-heading-copy{flex:1;min-width:0}
+.clear-chat{margin-left:auto;flex:0 0 auto;border:1px solid #e5d7c7;border-radius:9px;padding:7px 10px;background:#fff8ee;color:#765035;font-size:11px;font-weight:700}
+.clear-chat:disabled{opacity:.5;cursor:not-allowed}
 .chat-kicker,.bubble-label{font-size:10px;font-weight:750;letter-spacing:1.1px;color:#925335}
 .chat-kicker{margin-bottom:3px}
 .chat-panel .genie-icon{background:linear-gradient(145deg,#ffe7c9,#f2c394);border:1px solid #ebbb8f;box-shadow:0 3px 9px #aa63351c}

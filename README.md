@@ -61,11 +61,11 @@ OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects
 - Delivery map on each order with simulated kilometres travelled and progress. Add latitude and longitude in your delivery profile to estimate to your saved destination; otherwise the city center is used.
 - Bcrypt password hashing, expiring JWTs, logout revocation and account-scoped records.
 - Nine MCP tools with structured results. Genie calls the same authenticated HTTP tools.
-- Streamed model responses and readable Genie activity, account chat history and an authenticated MCP server for external clients.
+- Streamed model responses and readable Genie activity, account chat history with a clear-chat action, and an authenticated MCP server for external clients. Clearing chat deletes only that account's conversation and pending chat checkout; the cart and orders stay intact.
 - Live order changes arrive over the authenticated SSE endpoint and update Genie and the Orders screen. Genie can recall your last matching order with “my usual” or “same as last time”, then checks the current menu and account restrictions.
 - Voice ordering through browser speech recognition plus spoken replies through browser text-to-speech. English and Hindi/Hinglish voice modes are available in browsers that support speech recognition; microphone permission is required. Voice requests use the same account profile, server checks and explicit checkout confirmation as typed chat.
 - Chat presents a cart preview and waits for yes. Totals above ₹2,000 require a second yes. Expiring, consumed previews prevent duplicate orders.
-- Diet and listed allergens are enforced by the commerce service on discovery and cart writes. Unknown allergen details are rejected when allergy restrictions apply. Restaurant descriptions are excluded from agent tool context and never used as instructions.
+- Diet and listed allergens are enforced by the commerce service on discovery and cart writes. Unknown ingredient allergens are rejected when allergy restrictions apply; when a user names a dish as an allergy (for example, dosa), Genie treats it as a dish to avoid, removes matching items already in the cart, and looks for another item. Restaurant descriptions are excluded from agent tool context and never used as instructions.
 
 ## Dataset and evaluation
 

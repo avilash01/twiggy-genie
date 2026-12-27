@@ -5,11 +5,11 @@ import os, logging, asyncio, json
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from sqlalchemy import select, text
+from sqlalchemy import select, text, delete
 from sqlalchemy.orm import Session
 from .db import db_session, session_factory
 from .auth import authenticate, current_user, register, login, bearer
-from .models import User, Profile, Order, ChatMessage
+from .models import User, Profile, Order, ChatMessage, ChatCheckout
 from .schemas import Credentials, ProfileInput, CartUpdate, Action, Chat, Confirmation
 from . import commerce as c
 from .tools import mcp, principal, execute
@@ -165,6 +165,13 @@ async def order_events(request: Request,user: User=Depends(current_user)):
 def history(user: User=Depends(current_user),db: Session=Depends(db_session)):
     rows=db.scalars(select(ChatMessage).where(ChatMessage.user_id==user.id).order_by(ChatMessage.created.desc()).limit(100)).all()
     return [{"role":r.role,"text":r.text,"created":int(r.created.timestamp()*1000)} for r in reversed(rows)]
+@app.post("/api/chat/clear")
+def clear_chat(user: User=Depends(current_user),db: Session=Depends(db_session)):
+    db.execute(delete(ChatMessage).where(ChatMessage.user_id==user.id))
+    pending=db.get(ChatCheckout,user.id)
+    if pending: db.delete(pending)
+    db.commit()
+    return {"cleared":True}
 @app.post("/api/chat")
 async def chat(b: Chat,request: Request,user: User=Depends(current_user)):
     from .agent import stream_chat
