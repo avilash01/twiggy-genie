@@ -19,6 +19,13 @@
 .bubble-label{display:block;margin-bottom:4px;letter-spacing:.55px;text-transform:uppercase}
 .bubble.user .bubble-label{color:#52674a}
 .chat-text{display:grid;gap:5px}
+.chat-text,.chat-line{min-width:0}
+.chat-line.heading{font-weight:750;color:var(--ink);margin-top:5px}
+.chat-table-wrap{overflow-x:auto;max-width:100%;border:1px solid #e3d5c2;border-radius:9px;background:#fffaf2}
+.chat-table-wrap table{border-collapse:collapse;font-size:12px;line-height:1.45;text-align:left;min-width:100%}
+.chat-table-wrap th,.chat-table-wrap td{padding:8px 10px;vertical-align:top;border-bottom:1px solid #e9dece;min-width:70px}
+.chat-table-wrap th{background:#f2e6d4;font-weight:700;color:#61482f;white-space:nowrap}
+.chat-table-wrap tr:last-child td{border-bottom:0}
 .chat-line.bullet{position:relative;padding-left:15px}
 .chat-line.bullet:before{content:"•";position:absolute;left:1px;color:#a65a30}
 .chat-welcome{padding:18px 13px;text-align:center;background:linear-gradient(145deg,#fff7e9,#f8efdf);border:1px solid #eddfca;border-radius:15px;color:#514333}

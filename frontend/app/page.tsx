@@ -4,12 +4,28 @@ import {request,action,getToken,setToken,streamChat,mcpRpc} from "./api";
 import type {Bootstrap,Cart,ChatEntry,Dish,Menu,Order,Preview,Profile,Restaurant,Tool} from "./types";
 
 function ChatText({text}:{text:string}){
-  return <div className="chat-text">{text.split("\n").filter(line=>line.trim()).map((line,i)=>{
-    const bullet=/^\s*[-*•]\s+/.test(line);
-    const content=line.replace(/^\s*[-*•]\s+/,"");
-    return <div key={i} className={bullet?"chat-line bullet":"chat-line"}>{content.split(/(\*\*[^*]+\*\*)/g).map((part,j)=>
-      part.startsWith("**")&&part.endsWith("**")?<strong key={j}>{part.slice(2,-2)}</strong>:part)}</div>;
-  })}</div>;
+  const inline=(value:string)=>value.split(/(\*\*[^*]+\*\*)/g).map((part,j)=>
+    part.startsWith("**")&&part.endsWith("**")?<strong key={j}>{part.slice(2,-2)}</strong>:part);
+  const cells=(line:string)=>line.trim().replace(/^\||\|$/g,"").split("|").map(cell=>cell.trim());
+  const lines=text.split("\n");
+  const blocks:ReactNode[]=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(!line.trim())continue;
+    if(line.includes("|")&&i+1<lines.length&&cells(lines[i+1]).every(cell=>/^:?-{3,}:?$/.test(cell))){
+      const headers=cells(line),rows:string[][]=[];
+      i+=2;
+      while(i<lines.length&&lines[i].includes("|")){rows.push(cells(lines[i]));i++;}
+      i--;
+      blocks.push(<div className="chat-table-wrap" key={i}><table><thead><tr>{headers.map((c,j)=><th key={j} scope="col">{inline(c)}</th>)}</tr></thead>
+        <tbody>{rows.map((row,r)=><tr key={r}>{headers.map((_,j)=><td key={j}>{inline(row[j]||"")}</td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
+    const bullet=/^\s*[-*•]\s+/.test(line),heading=/^\s*#{1,6}\s+/.test(line);
+    const content=line.replace(/^\s*(?:[-*•]|#{1,6})\s+/,"");
+    blocks.push(<div key={i} className={bullet?"chat-line bullet":heading?"chat-line heading":"chat-line"}>{inline(content)}</div>);
+  }
+  return <div className="chat-text">{blocks}</div>;
 }
 
 function Dialog({title,close,children}:{title:string;close?:()=>void;children:ReactNode}){
