@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useRef,FormEvent,ReactNode} from "react";
-import {request,action,getToken,setToken,streamChat,mcpRpc} from "./api";
-import type {Bootstrap,Cart,ChatEntry,Dish,Menu,Order,Preview,Profile,Restaurant,Tool} from "./types";
+import {request,action,getToken,setToken,streamChat} from "./api";
+import type {Bootstrap,Cart,ChatEntry,Dish,Menu,Order,Preview,Profile,Restaurant} from "./types";
 
 function ChatText({text}:{text:string}){
   const inline=(value:string)=>value.split(/(\*\*[^*]+\*\*)/g).map((part,j)=>
@@ -57,12 +57,11 @@ function CartPanel({cart,change,review}:{cart:Cart;change:(id:string,q:number)=>
 }
 export default function Home(){
   const [data,setData]=useState<Bootstrap|null>(null),[ready,setReady]=useState(false),[page,setPage]=useState<"explore"|"genie"|"orders">("explore");
-  const [modal,setModal]=useState<"profile"|"menu"|"preview"|"mcp"|null>(null),[menu,setMenu]=useState<Menu|null>(null),[preview,setPreview]=useState<Preview|null>(null);
+  const [modal,setModal]=useState<"profile"|"menu"|"preview"|null>(null),[menu,setMenu]=useState<Menu|null>(null),[preview,setPreview]=useState<Preview|null>(null);
   const [error,setError]=useState(""),[query,setQuery]=useState(""),[cuisine,setCuisine]=useState(""),[limit,setLimit]=useState(9);
   const [messages,setMessages]=useState<ChatEntry[]>([]),[logs,setLogs]=useState<{tool:string;result:unknown}[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false);
   const messageList=useRef<HTMLDivElement>(null);
   useEffect(()=>{const el=messageList.current;if(el)el.scrollTop=el.scrollHeight;},[messages,busy,page]);
-  const [tools,setTools]=useState<Tool[]>([]),[tool,setTool]=useState(""),[args,setArgs]=useState("{}"),[result,setResult]=useState("");
   async function refresh(){const d=await request<Bootstrap>("/api/bootstrap");setData(d);}
   async function loggedIn(){await refresh();const h=await request<ChatEntry[]>("/api/chat/history");setMessages(h);setReady(true);}
   useEffect(()=>{if(getToken())loggedIn().catch(()=>{setToken("");setData(null);setReady(true);});else setReady(true);
@@ -91,11 +90,6 @@ export default function Home(){
       if(ev.done&&ev.reply)setMessages(m=>m.map((x,i)=>i===m.length-1?{...x,text:ev.reply!}:x));
       if(ev.error){setError(ev.error);setMessages(m=>m.map((x,i)=>i===m.length-1&&!x.text?{...x,text:"Genie couldn’t finish this request. Please check your cart before retrying."}:x));}
     }).then(()=>refresh().catch(()=>{})).catch(e=>{setError((e as Error).message);setMessages(m=>m.filter((x,i)=>i!==m.length-1||!!x.text));}).finally(()=>setBusy(false));}
-  function openMcp(){run(async()=>{await mcpRpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"twiggy-web",version:"1"}});
-    const r=await mcpRpc("tools/list");setTools(r.tools);setTool(r.tools[0]?.name||"");setArgs("{}");setResult("");setModal("mcp");});}
-  function callMcp(){run(async()=>{const parsed=JSON.parse(args);if(["place_order","cancel_order"].includes(tool)&&!window.confirm("Confirm this simulated order action?"))return;
-    if(tool==="place_order")await request("/api/checkout/confirm",{confirmation_id:parsed.confirmation_id,confirmed:true,extra_confirmation:!!parsed.extra_confirmation});
-    const r=await mcpRpc("tools/call",{name:tool,arguments:parsed});setResult(JSON.stringify(r.structuredContent??r.content,null,2));await refresh();});}
   if(!ready)return <main className="shell">Loading Twiggy…</main>;
   if(!data)return <Auth onLogin={loggedIn}/>;
   const restaurants=data.restaurants.filter(r=>(r.name+" "+r.cuisine).toLowerCase().includes(query.toLowerCase())&&(!cuisine||r.cuisine===cuisine));
@@ -121,7 +115,7 @@ export default function Home(){
             <div className={"card-art c"+(i%4)}><img src={"/images/bowl-"+(i%4)+".svg"} alt=""/><span className="rating">★ {r.rating.toFixed(1)}</span></div>
             <div className="card-body min-w-0"><h3>{r.name}</h3><p>{r.cuisine} · {r.city}</p><div className="card-meta">◷ ~{r.min_eta} min · {r.is_open?"Open":"Closed"}</div></div></button>)}</div>
           {!restaurants.length&&<p>No matching restaurants.</p>}{limit<restaurants.length&&<button className="outline more" onClick={()=>setLimit(limit+9)}>Show 9 more · {restaurants.length-limit} left</button>}
-          <details className="dataset-card"><summary>Project dataset files <span>120 restaurants · 3,000 dishes · 40 intents</span></summary><div className="dataset-links"><a href="/datasets/restaurants.csv" download>Restaurants CSV ↓</a><a href="/datasets/dishes.csv" download>Dishes CSV ↓</a><a href="/datasets/restaurants.json" download>Restaurants JSON ↓</a><a href="/datasets/dishes.json" download>Dishes JSON ↓</a><a href="/datasets/intents.json" download>Sample intents ↓</a><a href="/datasets/README.md" target="_blank" rel="noreferrer">Field guide ↗</a></div></details></section>}
+          </section>}
         <aside className="side">
           <section className="panel chat-panel" id="chat-panel"><div className="panel-heading"><span className="genie-icon" aria-hidden="true">✦</span><div><div className="chat-kicker">YOUR FOOD ASSISTANT</div><h3>Genie chat</h3><p>{data.agent_mode==="llm"?"Find meals that fit your preferences":"Chat is currently unavailable"}</p></div></div>
             <div ref={messageList} className="messages overscroll-contain" role="log" aria-label="Genie conversation" aria-live="polite">{messages.length?messages.map((m,i)=><div key={i} className={"bubble "+(m.role==="user"?"user":"bot")}><span className="bubble-label">{m.role==="user"?"You":"Genie"}</span>{m.text?<ChatText text={m.text}/>:<span className="thinking">Genie is thinking…</span>}</div>):<div className="chat-welcome"><span aria-hidden="true">✦</span><strong>What are you craving?</strong><p>Ask for a meal, a budget or a dietary preference. I can help you find options and review your cart.</p></div>}</div>
@@ -131,7 +125,6 @@ export default function Home(){
             {!!logs.length&&<details className="tool-log"><summary>MCP tool results · {logs.length}</summary>{logs.map((l,i)=><details key={i}><summary>{l.tool}</summary><pre>{JSON.stringify(l.result,null,2)}</pre></details>)}</details>}
           </section>
           <CartPanel cart={data.cart} change={change} review={review}/>
-          <section className="panel"><h3>MCP server</h3><p className="muted">Inspect authenticated tools</p><button className="outline wide more" onClick={openMcp}>Open MCP console</button></section>
         </aside>
       </div>
     </section>}</main>
@@ -151,10 +144,5 @@ export default function Home(){
       <label className="form-field">Budget ₹<input name="budget" type="number" min="1" defaultValue={data.profile.budget} required/></label>
       <label className="form-field">Latitude<input name="lat" type="number" step="any" defaultValue={data.profile.lat??""}/></label>
       <label className="form-field">Longitude<input name="lng" type="number" step="any" defaultValue={data.profile.lng??""}/></label><button className="primary wide">Save profile</button></form></Dialog>}
-    {modal==="mcp"&&<Dialog title="MCP console" close={()=>setModal(null)}><p className="muted">Calls use your signed-in account.</p>
-      <label className="form-field">Tool<select value={tool} onChange={e=>{setTool(e.target.value);setArgs("{}");setResult("");}}>{tools.map(t=><option key={t.name}>{t.name}</option>)}</select></label>
-      <details><summary>Input schema</summary><pre>{JSON.stringify(tools.find(t=>t.name===tool)?.inputSchema,null,2)}</pre></details>
-      <label className="form-field">Arguments JSON<textarea value={args} onChange={e=>setArgs(e.target.value)} rows={4}/></label>
-      <button className="primary wide" onClick={callMcp}>Run tool</button><pre>{result}</pre></Dialog>}
   </div>;
 }

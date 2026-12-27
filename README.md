@@ -59,7 +59,7 @@ OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects
 - Restaurant discovery, menus, profile filters, cart quantities, server-calculated fees and taxes, checkout and simulated tracking.
 - Bcrypt password hashing, expiring JWTs, logout revocation and account-scoped records.
 - Nine MCP tools with structured results. Genie calls the same authenticated HTTP tools.
-- Streamed model responses and tool results, account chat history and an interactive MCP console.
+- Streamed model responses and tool results, account chat history and an authenticated MCP server for external clients.
 - Chat presents a cart preview and waits for yes. Totals above ₹2,000 require a second yes. Expiring, consumed previews prevent duplicate orders.
 - Restaurant descriptions are excluded from MCP results and never used as agent instructions.
 
@@ -73,7 +73,9 @@ With the backend running and a real Groq key configured, run from the repository
 python scripts/eval_intents.py --base http://127.0.0.1:8000 --count 40 --delay 10 --input-price 0.17 --output-price 0.36
 ~~~
 
-The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the actual model and current provider pricing. The runner calls the live chat API, checks observed cart constraints and order creation, and reports success, violations, tool calls, latency and estimated cost when usage is available. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for the 40 intent results and limitations.
+The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the actual model and current provider pricing. The runner calls the live chat API, checks observed cart constraints and order creation, and reports success, violations, tool calls, latency and estimated cost when usage is available.
+
+Latest live-provider evaluation on all 40 supplied intents returned **40/40 task checks passed**, **0 observed constraint violations**, **1.75 average MCP tool calls**, **4.384 seconds average latency**, and **$0.003647 estimated provider cost**. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for per-intent results and limitations.
 
 The source dataset does not contain full ingredient or cross-contact information. Listed dietary and allergen labels cannot guarantee medical safety.
 

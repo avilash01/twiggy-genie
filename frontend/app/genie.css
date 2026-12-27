@@ -46,13 +46,3 @@
 .genie-mode .chat-form button{width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){.chat-panel .messages{scroll-behavior:auto}}
 .catalog-summary{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
-.dataset-card{margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}
-.dataset-card>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:650;color:#594a39}
-.dataset-card>summary::-webkit-details-marker{display:none}
-.dataset-card>summary:after{content:"＋";float:right;color:var(--orange)}
-.dataset-card[open]>summary:after{content:"−"}
-.dataset-card>summary span{font-size:11px;font-weight:450;color:var(--muted);margin-left:8px}
-.dataset-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.dataset-links a{display:inline-flex;align-items:center;border:1px solid #dfd6c7;border-radius:9px;background:white;padding:9px 11px;font-size:12px;font-weight:650;color:#594a39;transition:border-color .15s,background .15s}
-.dataset-links a:hover{border-color:var(--orange);background:#fff8ef}
-@media(max-width:740px){.dataset-card{margin-top:18px}.dataset-card>summary span{display:block;margin:4px 0 0}.dataset-links a{padding:8px 9px}}
