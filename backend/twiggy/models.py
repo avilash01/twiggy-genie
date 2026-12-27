@@ -119,3 +119,8 @@ class ChatMessage(Base):
     role: Mapped[str] = mapped_column(String(20))
     text: Mapped[str] = mapped_column(Text)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+class ChatCheckout(Base):
+    __tablename__ = "chat_checkouts"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    preview_id: Mapped[str] = mapped_column(ForeignKey("previews.id"))
+    extra_asked: Mapped[bool] = mapped_column(Boolean, default=False)

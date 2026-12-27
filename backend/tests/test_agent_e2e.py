@@ -53,12 +53,26 @@ def test_provider_to_mcp_to_postgres(client,accounts):
                 except httpx.HTTPError: pass
                 time.sleep(.1)
             else: raise AssertionError("API failed to start")
-            r=http.post(base+"/api/chat",headers=a,json={"text":"Spicy vegetarian under 500, no peanuts"})
+            r=http.post(base+"/api/chat",headers=a,json={"text":"Order spicy vegetarian, no peanuts"})
             assert r.status_code==200
             events=[json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
-            assert [e["tool"] for e in events if "tool" in e]==["search_restaurants","get_menu","add_to_cart"]
+            assert [e["tool"] for e in events if "tool" in e]==["search_restaurants","get_menu","add_to_cart","preview_order"]
             assert events[-1].get("done"),events[-1]
             cart=http.get(base+"/api/cart",headers=a).json()
-            assert cart["items"][0]["id"]=="D0001" and cart["total"]<=500
+            assert cart["items"] and cart["items"][0]["spice_level"]>=4 and cart["total"]<=500
+            profile=http.get(base+"/api/bootstrap",headers=a).json()["profile"]
+            assert http.post(base+"/api/profile",headers=a,json={**profile,"budget":2000}).status_code==200
+            swap=http.post(base+"/api/chat",headers=a,json={"text":"swap the "+cart["items"][0]["name"]+" for something less spicy"})
+            events=[json.loads(line[6:]) for line in swap.text.splitlines() if line.startswith("data: ")]
+            assert any(e.get("tool")=="update_cart_item" for e in events),events[-1]
+            replacement=http.get(base+"/api/cart",headers=a).json()["items"][0]
+            assert replacement["spice_level"]<cart["items"][0]["spice_level"]
+            edit=http.post(base+"/api/chat",headers=a,json={"text":"make it two"})
+            assert 'update_cart_item' in edit.text
+            assert http.get(base+"/api/cart",headers=a).json()["items"][0]["quantity"]==2
+            confirmed=http.post(base+"/api/chat",headers=a,json={"text":"yes"})
+            events=[json.loads(line[6:]) for line in confirmed.text.splitlines() if line.startswith("data: ")]
+            assert any(e.get("tool")=="place_order" for e in events)
+            assert len(http.get(base+"/api/orders",headers=a).json())==1
     finally:
         process.terminate();process.wait(timeout=15);provider.shutdown();provider.server_close()

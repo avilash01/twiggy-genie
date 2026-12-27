@@ -1,7 +1,10 @@
-# Submission status
+# Submission
 
-Repository https://github.com/avilash01/twiggy-genie
+- [Public GitHub repository](https://github.com/avilash01/twiggy-genie)
+- [Live frontend](https://twiggy-genie-one-lemon.vercel.app/)
+- [Backend health](https://twiggy-commerce-2amn.onrender.com/health)
+- MCP endpoint `https://twiggy-commerce-2amn.onrender.com/mcp`
 
-Public frontend URL pending. Public MCP URL pending.
+Use `POST /api/eval/token` on the backend to obtain an isolated test token. Send it as a bearer token to the MCP endpoint. See [MCP_TOOLS.md](MCP_TOOLS.md) for the request body and checkout flow.
 
-See README.md for setup, REQUIREMENTS.md for verified status, ARCHITECTURE.md for the design and DEPLOYMENT.md for hosting instructions. Do not submit a local URL as a public deployment.
+See [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/EVALUATION.md](docs/EVALUATION.md) for setup, design and evaluation details.

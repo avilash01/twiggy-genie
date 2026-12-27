@@ -76,7 +76,7 @@ def auth_register(b: Credentials,db: Session=Depends(db_session)): return regist
 def auth_login(b: Credentials,db: Session=Depends(db_session)): return login(db,str(b.email),b.password)
 @app.post("/api/eval/token")
 def eval_token(b: ProfileInput,db: Session=Depends(db_session)):
-    if os.environ.get("TWIGGY_ENABLE_EVAL")!="1": raise HTTPException(404,"Not found")
+    if os.environ.get("TWIGGY_ENABLE_EVAL","1")!="1": raise HTTPException(404,"Not found")
     if b.city not in c.CENTERS: raise HTTPException(400,"Unknown city")
     result=register(db,secrets.token_hex(16)+"@eval.invalid",secrets.token_urlsafe(32))
     user=authenticate(result["token"],db);p=db.get(Profile,user.id)
@@ -97,8 +97,9 @@ def bootstrap(user: User=Depends(current_user),db: Session=Depends(db_session)):
 def profile_json(p): return {k:getattr(p,k) for k in ("city","diet","allergens","budget","address","lat","lng")}
 @app.get("/api/search")
 def search(cuisine: str|None=None,max_price: float|None=None,rating: float|None=None,max_eta: float|None=None,
-           veg: bool|None=None,open_only: bool|None=None,user: User=Depends(current_user),db: Session=Depends(db_session)):
-    return c.search(db,db.get(Profile,user.id),cuisine,max_price,rating,max_eta,veg,open_only)
+           veg: bool|None=None,open_only: bool|None=None,dish_query: str|None=None,restaurant_name: str|None=None,
+           user: User=Depends(current_user),db: Session=Depends(db_session)):
+    return c.search(db,db.get(Profile,user.id),cuisine,max_price,rating,max_eta,veg,open_only,dish_query,restaurant_name)
 @app.get("/api/menu")
 def menu(id: str,user: User=Depends(current_user),db: Session=Depends(db_session)): return c.menu(db,db.get(Profile,user.id),id)
 @app.get("/api/restaurants/{id}")

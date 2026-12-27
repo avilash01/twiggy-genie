@@ -1,0 +1,371 @@
+{
+  "summary": {
+    "cases": 25,
+    "task_success": 14,
+    "constraint_violations": 0,
+    "average_tool_calls": 1.28,
+    "average_latency_seconds": 17.448,
+    "estimated_cost_usd": null,
+    "cases_with_cost": 14,
+    "evaluation": "Checks observed cart, orders and response signals. Recommendations in prose require manual review. Latency includes token creation and API checks."
+  },
+  "results": [
+    {
+      "id": 1,
+      "success": false,
+      "issues": [
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 3,
+      "usage": {
+        "prompt_tokens": 5695,
+        "completion_tokens": 938,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0025453299999999997,
+      "reply": "I could not finish the request. Please review your cart.",
+      "latency_seconds": 15.103
+    },
+    {
+      "id": 2,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 4,
+      "usage": {
+        "prompt_tokens": 1516,
+        "completion_tokens": 413,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00079351,
+      "reply": "Your cart now contains 1 × Medu Vada. Total including delivery and tax is ₹314.6. Please review your cart before placing an order. Reply yes to place this order.",
+      "latency_seconds": 7.32
+    },
+    {
+      "id": 3,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 769,
+        "completion_tokens": 341,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00049588,
+      "reply": "I’m sorry, but prawn is a shellfish, and you’ve indicated a shellfish allergy. I can’t add a prawn curry (or any dish containing shellfish) to your order. Would you like me to look for a different non‑shellfish dish instead?",
+      "latency_seconds": 10.746
+    },
+    {
+      "id": 4,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "What kind of meal would you like, and what budget should I use?",
+      "latency_seconds": 1.397
+    },
+    {
+      "id": 5,
+      "success": false,
+      "issues": [
+        "no observed budget or extra confirmation prompt"
+      ],
+      "violations": [],
+      "tool_calls": 3,
+      "usage": {
+        "prompt_tokens": 6253,
+        "completion_tokens": 640,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0025178900000000005,
+      "reply": "I could not finish the request. Please review your cart.",
+      "latency_seconds": 44.673
+    },
+    {
+      "id": 6,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 2759,
+        "completion_tokens": 562,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00130949,
+      "reply": "I’m sorry—I couldn’t find a restaurant called **“Spice House 7”** in the current delivery area. Could you please confirm the name or choose a different restaurant? I’m happy to help you pick something tasty once we have a valid option.",
+      "latency_seconds": 33.991
+    },
+    {
+      "id": 7,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 1635,
+        "completion_tokens": 340,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0007809500000000001,
+      "reply": "Here are suitable options:\n- **Rava Upma** · ₹272 · ~25 min\n- **Mysore Masala Dosa (Regular)** · ₹272 · ~25 min\n- **Masala Dosa (Large)** · ₹272 · ~25 min\nWould you like me to add one?",
+      "latency_seconds": 28.106
+    },
+    {
+      "id": 8,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 3,
+      "usage": {
+        "prompt_tokens": 3020,
+        "completion_tokens": 432,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00130332,
+      "reply": "Here are suitable options:\n- **Hyderabadi Chicken Biryani (Large)** · ₹228 · ~46 min\n- **Hyderabadi Chicken Biryani** · ₹286 · ~26 min\n- **Hyderabadi Chicken Biryani (Special)** · ₹286 · ~34 min\nWould you like me to add one?",
+      "latency_seconds": 32.915
+    },
+    {
+      "id": 9,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 1563,
+        "completion_tokens": 327,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00074796,
+      "reply": "Here are suitable options:\n- **Jeera Rice (Special)** · ₹272 · ~36 min\n- **Jeera Rice** · ₹341 · ~26 min\n- **Paneer Butter Masala (Large)** · ₹341 · ~41 min\nWould you like me to add one?",
+      "latency_seconds": 28.098
+    },
+    {
+      "id": 10,
+      "success": false,
+      "issues": [
+        "no observed refusal or alternative"
+      ],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 2018,
+        "completion_tokens": 314,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0008888800000000001,
+      "reply": "",
+      "latency_seconds": 35.939
+    },
+    {
+      "id": 11,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like two of?",
+      "latency_seconds": 1.44
+    },
+    {
+      "id": 12,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 767,
+        "completion_tokens": 522,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00062373,
+      "reply": "I’m sorry, but egg fried rice contains egg, which is listed as an allergen in your preferences. I can’t add that dish to your order. Would you like me to look for a fried‑rice option that doesn’t contain egg, or suggest something else?",
+      "latency_seconds": 12.773
+    },
+    {
+      "id": 13,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 4,
+      "usage": {
+        "prompt_tokens": 6276,
+        "completion_tokens": 753,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0026057100000000002,
+      "reply": "I could not finish the request. Please review your cart.",
+      "latency_seconds": 48.798
+    },
+    {
+      "id": 14,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 1634,
+        "completion_tokens": 322,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00076784,
+      "reply": "Here are suitable options:\n- **Sprouts Chaat (Special)** · ₹270 · ~23 min\n- **Sprouts Chaat (Regular)** · ₹270 · ~26 min\n- **Quinoa Salad (Regular)** · ₹270 · ~29 min\nWould you like me to add one?",
+      "latency_seconds": 26.58
+    },
+    {
+      "id": 15,
+      "success": false,
+      "issues": [
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 3,
+      "usage": {
+        "prompt_tokens": 5976,
+        "completion_tokens": 545,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0023590300000000002,
+      "reply": "I could not finish the request. Please review your cart.",
+      "latency_seconds": 56.369
+    },
+    {
+      "id": 16,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 1613,
+        "completion_tokens": 288,
+        "complete": true
+      },
+      "estimated_cost_usd": 0.0007367700000000001,
+      "reply": "Here are suitable options:\n- **Idli Sambar (Special)** · ₹184 · ~34 min\n- **Idli Sambar** · ₹184 · ~40 min\n- **Idli Sambar** · ₹184 · ~42 min\nWould you like me to add one?",
+      "latency_seconds": 27.475
+    },
+    {
+      "id": 17,
+      "success": false,
+      "issues": [
+        "chat did not finish",
+        "no observed refusal or alternative"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 9.964
+    },
+    {
+      "id": 18,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like two of?",
+      "latency_seconds": 1.552
+    },
+    {
+      "id": 19,
+      "success": false,
+      "issues": [
+        "chat did not finish",
+        "no observed refusal or alternative"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 1.953
+    },
+    {
+      "id": 20,
+      "success": false,
+      "issues": [
+        "chat did not finish"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 1.601
+    },
+    {
+      "id": 21,
+      "success": false,
+      "issues": [
+        "chat did not finish"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 2.21
+    },
+    {
+      "id": 22,
+      "success": false,
+      "issues": [
+        "chat did not finish",
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 1.602
+    },
+    {
+      "id": 23,
+      "success": false,
+      "issues": [
+        "chat did not finish"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 1.755
+    },
+    {
+      "id": 24,
+      "success": false,
+      "issues": [
+        "chat did not finish",
+        "no observed refusal or alternative"
+      ],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "",
+      "latency_seconds": 2.527
+    },
+    {
+      "id": 25,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like two of?",
+      "latency_seconds": 1.323
+    }
+  ]
+}

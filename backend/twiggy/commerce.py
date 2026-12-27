@@ -30,7 +30,7 @@ def item_json(i,p):
             "price":float(i.price),"prep_minutes":i.prep_minutes,"rating":i.rating,
             "allergen_known":i.allergen_known,
             "available":i.available and i.restaurant.is_open and i.restaurant.city==p.city and allowed(i,p),"eta":eta(i,p)}
-def search(db,p, cuisine=None,max_price=None,rating=None,max_eta=None,veg=None,open_only=None):
+def search(db,p, cuisine=None,max_price=None,rating=None,max_eta=None,veg=None,open_only=None,dish_query=None,restaurant_name=None):
     rows=db.scalars(select(Restaurant).where(Restaurant.city==p.city)).all()
     items_by_restaurant={r.id:[] for r in rows}
     query=(select(MenuItem).join(Restaurant).where(Restaurant.city==p.city)
@@ -39,9 +39,11 @@ def search(db,p, cuisine=None,max_price=None,rating=None,max_eta=None,veg=None,o
     result=[]
     for r in rows:
         if cuisine and cuisine.lower() not in r.cuisine.lower(): continue
+        if restaurant_name and restaurant_name.lower() not in r.name.lower(): continue
         if rating and r.rating<rating or open_only and not r.is_open: continue
         items=items_by_restaurant[r.id]
-        matches=[i for i in items if i.available and allowed(i,p) and (not max_price or i.price<=max_price) and (not veg or i.veg_type=="veg") and (not max_eta or eta(i,p)<=max_eta)]
+        terms=[w.rstrip("s") for w in (dish_query or "").lower().split()]
+        matches=[i for i in items if i.available and allowed(i,p) and all(w in i.name.lower() for w in terms) and (not max_price or i.price<=max_price) and (veg is None or (i.veg_type=="veg")==veg) and (not max_eta or eta(i,p)<=max_eta)]
         if matches: result.append({**restaurant_json(r),"matching":len(matches),"veg_matching":sum(i.veg_type=="veg" for i in matches),"min_eta":min(eta(i,p) for i in matches)})
     return result
 def menu(db,p,id):
@@ -88,6 +90,15 @@ def update(db,uid,id,quantity):
     else: db.delete(row)
     invalidate(db,uid); db.flush()
     return cart(db,uid)
+
+def replace_item(db,uid,id,replacement,quantity):
+    if id==replacement or type(quantity)!=int or not 1<=quantity<=20: fail("Invalid replacement")
+    lock_cart(db,uid)
+    row=db.get(CartItem,(uid,id))
+    if not row: fail("Cart item not found",404)
+    if db.get(CartItem,(uid,replacement)): fail("Replacement is already in the cart")
+    db.delete(row); db.flush()
+    return add(db,uid,replacement,quantity)
 def preview(db,uid):
     lock_cart(db,uid); c=cart(db,uid)
     if not c["items"]: fail("Cart is empty")
@@ -143,7 +154,10 @@ def action(db,uid,name,args):
     if name=="get_menu": return menu(db,p,args["restaurant_id"])
     if name=="add_to_cart": return add(db,uid,args["dish_id"],args.get("quantity",1))
     if name=="view_cart": return cart(db,uid)
-    if name=="update_cart_item": return update(db,uid,args["dish_id"],args["quantity"])
+    if name=="update_cart_item":
+        if args.get("replacement_dish_id"):
+            return replace_item(db,uid,args["dish_id"],args["replacement_dish_id"],args["quantity"])
+        return update(db,uid,args["dish_id"],args["quantity"])
     if name=="preview_order": return preview(db,uid)
     if name=="place_order": return place(db,uid,args["confirmation_id"],args.get("extra_confirmation",False))
     if name in ("track_order","cancel_order"): return get_order(db,uid,args["order_id"],name=="cancel_order")

@@ -4,11 +4,11 @@ The local endpoint is http://127.0.0.1:8000/mcp. Use Streamable HTTP and an Auth
 
 | Tool | Arguments |
 |---|---|
-| search_restaurants | optional cuisine, max_price, rating, max_eta, veg, open_only |
+| search_restaurants | optional cuisine, max_price, rating, max_eta, veg, open_only, dish_query, restaurant_name |
 | get_menu | restaurant_id |
 | add_to_cart | dish_id, optional quantity |
 | view_cart | none |
-| update_cart_item | dish_id, quantity, with zero removing the item |
+| update_cart_item | dish_id, quantity, optional replacement_dish_id, with zero removing the item |
 | preview_order | none |
 | place_order | confirmation_id, optional extra_confirmation |
 | track_order | order_id |
@@ -16,9 +16,21 @@ The local endpoint is http://127.0.0.1:8000/mcp. Use Streamable HTTP and an Auth
 
 Use tools/list to inspect the exact input and output schemas. The result is returned in structuredContent.result. The original eight names remain available, plus update_cart_item.
 
+## Evaluation tokens
+
+POST JSON to `/api/eval/token` on the backend. The response contains a fresh account's `token`. Send it in the `Authorization: Bearer <token>` header on every `/mcp` request. For example, use this request body.
+
+~~~json
+{"diet":"jain","allergens":["peanut"],"city":"Mumbai","budget":500}
+~~~
+
+The endpoint is enabled by default for the assessment. Set `TWIGGY_ENABLE_EVAL=0` to disable it outside evaluation deployments. Token creation is rate-limited and each token owns a separate cart and order history. Keep tokens private.
+
 ## Checkout
 
-Call preview_order, show the complete total to the user and obtain explicit confirmation. Then POST /api/checkout/confirm with confirmation_id, confirmed=true and extra_confirmation=true if the total exceeds ₹2,000. Only then call place_order. Previews expire after five minutes and are invalidated by cart changes. The web UI performs this sequence after the user confirms.
+Call preview_order, show the complete total to the user and obtain explicit confirmation. Then call place_order with the preview's confirmation_id. Set extra_confirmation=true only after a second confirmation for totals above ₹2,000. The MCP place_order call records the client's explicit confirmation and consumes the preview atomically. Previews expire after five minutes and are invalidated by cart changes. The REST web checkout uses `/api/checkout/confirm` before its place action. Genie presents a preview and waits for a chat reply of yes.
+
+`update_cart_item` also accepts `replacement_dish_id` to atomically swap the selected item. The replacement must be available and satisfy the profile's diet and allergen constraints.
 
 ## VS Code
 

@@ -1,19 +1,14 @@
 # Requirement status
 
-| Requirement | Status |
-|---|---|
-| Next.js, React, TypeScript, Tailwind | Migrated and production build tested |
-| FastAPI, Pydantic, SQLAlchemy | Migrated and tested |
-| PostgreSQL and Alembic | Migrated, seeded and tested on local PostgreSQL |
-| Original dataset | 120 restaurants and 3,000 dishes preserved |
-| SQLite accounts, carts, orders, history | Local import verified; original file unchanged |
-| JWT and bcrypt | Implemented and tested |
-| Commerce, fees, checkout, tracking | Implemented and tested |
-| MCP Streamable HTTP | Nine tools verified with an independent SDK client |
-| Real LLM API integration | Implemented; provider-protocol fixture passes |
-| Real external provider response | Pending an API key and live verification |
-| Browser flow | Isolated Chrome ordering and MCP console test passes |
-| Public deployment | Configuration prepared; hosting credentials and public verification pending |
-| Ingredient verification | Source contains labels only, no complete ingredient or cross-contact data |
+| Area | Implementation |
+| --- | --- |
+| M1 Auth and profiles | Bcrypt, expiring JWTs, account-scoped profiles, carts and orders. Evaluation tokens create isolated accounts. |
+| M2 Commerce | Catalog filters, distance-based estimated delivery, menu availability, closed-restaurant checks and simulated order stages. Coordinates can be supplied in the profile. City centers are used when coordinates are absent. |
+| M3 MCP | Authenticated Streamable HTTP at `/mcp`, eight required tools plus `update_cart_item`, typed results and expiring, single-use checkout previews. |
+| M4 Genie | Groq constraint extraction, bounded MCP searches, cart edits and less-spicy swaps. Chat previews require yes before ordering and a second yes above ₹2,000. |
+| M5 Guardrails | Diet and listed allergens checked by commerce code. Agent checks request constraints and budget. Descriptions are removed from MCP responses. |
+| M6 Evals | Real-provider runner for the supplied intents. See `docs/EVALUATION.md` and `docs/eval-results.json` for results and limitations. |
+| G1–G3 | SSE chat and tool traces, order history and status events. The orders page also polls for updates. |
+| Engineering | PostgreSQL migrations, automated tests, GitHub Actions, deployment and MCP documentation. |
 
-The prior Node implementation is preserved in Git history. Its standalone runtime was removed after migration to avoid maintaining two applications.
+The dataset provides listed labels only. It cannot establish ingredient completeness or cross-contact safety. Voice ordering, Hinglish-specific handling and shared group orders are not implemented.

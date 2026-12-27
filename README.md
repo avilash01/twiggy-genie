@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-A dietary-aware food ordering platform with a Next.js dashboard, FastAPI commerce API, PostgreSQL, JWT authentication, and an authenticated Streamable HTTP MCP server. Genie uses an OpenAI-compatible provider for structured constraints and streamed tool-calling conversations. Orders and delivery status are simulated.
+A dietary-aware food ordering platform with a Next.js dashboard, FastAPI commerce API, PostgreSQL, JWT authentication, and an authenticated Streamable HTTP MCP server. Genie uses Groq through its OpenAI-compatible API for constraint extraction and streamed conversations. Orders and delivery status are simulated.
+
+The [live app](https://twiggy-genie-one-lemon.vercel.app/) and [API](https://twiggy-commerce-2amn.onrender.com/health) are hosted separately. The MCP endpoint is `https://twiggy-commerce-2amn.onrender.com/mcp`.
 
 ## Architecture
 
@@ -49,7 +51,7 @@ If using an existing PostgreSQL server, set DATABASE_URL in .env.local and skip 
 
 See [.env.example](.env.example) and [frontend/.env.example](frontend/.env.example). The frontend reads NEXT_PUBLIC_API_URL at build time. Never put a database password, JWT secret or provider key in a NEXT_PUBLIC variable.
 
-OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects a compatible provider. Without a key, chat returns a clear unavailable response. Provider requests have timeouts. User messages and recent account chat history are sent to the configured provider.
+OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects a compatible provider. For Groq, `GROQ_FALLBACK_MODEL` defaults to `openai/gpt-oss-20b` when the primary model is rate-limited. Without a key, chat returns a clear unavailable response. Provider requests have timeouts. User messages and recent account chat history are sent to the configured provider.
 
 ## Features
 
@@ -58,7 +60,20 @@ OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects
 - Bcrypt password hashing, expiring JWTs, logout revocation and account-scoped records.
 - Nine MCP tools with structured results. Genie calls the same authenticated HTTP tools.
 - Streamed model responses and tool results, account chat history and an interactive MCP console.
-- Explicit checkout approval and a consumed preview prevent duplicate orders.
+- Chat presents a cart preview and waits for yes. Totals above ₹2,000 require a second yes. Expiring, consumed previews prevent duplicate orders.
+- Restaurant descriptions are excluded from MCP results and never used as agent instructions.
+
+## Dataset and evaluation
+
+The supplied JSON, CSV and 40 intents live in `data/twiggy_genie_v1/`. IDs and labels are preserved. `/api/eval/token` creates a fresh isolated account for assessment clients. See [MCP_TOOLS.md](MCP_TOOLS.md) for the request and client setup. Set `TWIGGY_ENABLE_EVAL=0` to disable this public assessment endpoint outside the assessment.
+
+With the backend running and a real Groq key configured, run from the repository root using the Python environment containing `httpx`.
+
+~~~sh
+python scripts/eval_intents.py --base http://127.0.0.1:8000 --count 40 --delay 10 --input-price 0.17 --output-price 0.36
+~~~
+
+The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the actual model and current provider pricing. The runner calls the live chat API, checks observed cart constraints and order creation, and reports success, violations, tool calls, latency and estimated cost when usage is available. It does not automatically verify every recommendation in prose. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for results and limitations.
 
 The source dataset does not contain full ingredient or cross-contact information. Listed dietary and allergen labels cannot guarantee medical safety.
 
@@ -70,7 +85,7 @@ Create a separate PostgreSQL database for tests. Set TEST_DATABASE_URL to its co
 python -m pytest -q
 ~~~
 
-The suite uses a local provider-protocol fixture for the agent integration test. It exercises real MCP HTTP calls and PostgreSQL without a paid provider key. This does not verify a real external LLM.
+The suite uses a local provider-protocol fixture for the agent integration test. It exercises real MCP HTTP calls and PostgreSQL without a paid provider key. The separate intent evaluation uses the configured real provider.
 
 With the backend running, from frontend
 
@@ -94,4 +109,4 @@ The importer reads SQLite without modifying it and skips accounts already presen
 
 ## MCP and deployment
 
-See [MCP_TOOLS.md](MCP_TOOLS.md) for client configuration and [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel and Render setup. Public URLs and live provider verification are pending. [REQUIREMENTS.md](REQUIREMENTS.md) records completion status and [AI_USAGE.md](AI_USAGE.md) records development assistance.
+See [MCP_TOOLS.md](MCP_TOOLS.md) for client configuration and [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel and Render setup. [REQUIREMENTS.md](REQUIREMENTS.md) records implementation status and [AI_USAGE.md](AI_USAGE.md) records development assistance.

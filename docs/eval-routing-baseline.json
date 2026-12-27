@@ -1,0 +1,630 @@
+{
+  "summary": {
+    "cases": 40,
+    "task_success": 37,
+    "constraint_violations": 0,
+    "average_tool_calls": 1.3,
+    "average_latency_seconds": 4.457,
+    "estimated_cost_usd": null,
+    "cases_with_cost": 34,
+    "evaluation": "Checks observed cart, orders and response signals. Recommendations in prose require manual review. Latency includes token creation and API checks."
+  },
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 4,
+      "usage": {
+        "prompt_tokens": 212,
+        "completion_tokens": 249,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012568,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 8.783
+    },
+    {
+      "id": 2,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 4,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 104,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 7.144e-05,
+      "reply": "**Cart preview**\n- 1 × Sprouts Chaat (Special)\nFood ₹270 · Delivery ₹29 · Tax ₹13.5\n**Total ₹312.5**\nReply yes to place this order.",
+      "latency_seconds": 3.424
+    },
+    {
+      "id": 3,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 187,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00010097999999999999,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 3.284
+    },
+    {
+      "id": 4,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "What kind of meal would you like, and what budget should I use?",
+      "latency_seconds": 1.63
+    },
+    {
+      "id": 5,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 204,
+        "completion_tokens": 174,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.732e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative? Orders above ₹2,000 require a second confirmation.",
+      "latency_seconds": 5.863
+    },
+    {
+      "id": 6,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 203,
+        "completion_tokens": 120,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 7.771000000000001e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 3.78
+    },
+    {
+      "id": 7,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 292,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00013929,
+      "reply": "Here are safe alternatives to consider:\n- **Rava Upma** · ₹272 · ~25 min\n- **Mysore Masala Dosa (Regular)** · ₹272 · ~25 min\n- **Masala Dosa (Large)** · ₹272 · ~25 min\nWould you like me to add one?",
+      "latency_seconds": 3.307
+    },
+    {
+      "id": 8,
+      "success": false,
+      "issues": [
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 300,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.000142,
+      "reply": "That quantity would cost about ₹507.8, above your ₹500 budget. Please update your budget or choose a smaller quantity.",
+      "latency_seconds": 4.023
+    },
+    {
+      "id": 9,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 243,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012131,
+      "reply": "Here are safe alternatives to consider:\n- **Jeera Rice (Special)** · ₹272 · ~36 min\n- **Jeera Rice** · ₹341 · ~26 min\n- **Paneer Butter Masala (Large)** · ₹341 · ~41 min\nWould you like me to add one?",
+      "latency_seconds": 3.615
+    },
+    {
+      "id": 10,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 202,
+        "completion_tokens": 159,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.158e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 3.015
+    },
+    {
+      "id": 11,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like to change?",
+      "latency_seconds": 2.037
+    },
+    {
+      "id": 12,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 197,
+        "completion_tokens": 156,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 8.965000000000001e-05,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 3.938
+    },
+    {
+      "id": 13,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 94,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 6.75e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 5.165
+    },
+    {
+      "id": 14,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 292,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00013929,
+      "reply": "Here are safe alternatives to consider:\n- **Sprouts Chaat (Special)** · ₹270 · ~23 min\n- **Sprouts Chaat (Regular)** · ₹270 · ~26 min\n- **Quinoa Salad (Regular)** · ₹270 · ~29 min\nWould you like me to add one?",
+      "latency_seconds": 3.464
+    },
+    {
+      "id": 15,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 300,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.000142,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative? Orders above ₹2,000 require a second confirmation.",
+      "latency_seconds": 3.818
+    },
+    {
+      "id": 16,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 252,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012455000000000002,
+      "reply": "Here are safe alternatives to consider:\n- **Sprouts Chaat (Special)** · ₹270 · ~31 min\n- **Sprouts Chaat (Combo)** · ₹270 · ~31 min\n- **Millet Khichdi (Combo)** · ₹270 · ~33 min\nWould you like me to add one?",
+      "latency_seconds": 4.072
+    },
+    {
+      "id": 17,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 202,
+        "completion_tokens": 159,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.158e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 3.267
+    },
+    {
+      "id": 18,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like to change?",
+      "latency_seconds": 2.403
+    },
+    {
+      "id": 19,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 197,
+        "completion_tokens": 156,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 8.965000000000001e-05,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 3.069
+    },
+    {
+      "id": 20,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 94,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 6.75e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 4.498
+    },
+    {
+      "id": 21,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 292,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00013929,
+      "reply": "Here are safe alternatives to consider:\n- **Dabeli (Regular)** · ₹114 · ~22 min\n- **Pani Puri (Special)** · ₹114 · ~25 min\n- **Vada Pav (Regular)** · ₹114 · ~35 min\nWould you like me to add one?",
+      "latency_seconds": 3.71
+    },
+    {
+      "id": 22,
+      "success": false,
+      "issues": [
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 300,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.000142,
+      "reply": "That quantity would cost about ₹507.8, above your ₹500 budget. Please update your budget or choose a smaller quantity.",
+      "latency_seconds": 3.332
+    },
+    {
+      "id": 23,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 243,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012131,
+      "reply": "Here are safe alternatives to consider:\n- **Jeera Rice** · ₹272 · ~20 min\n- **Paneer Butter Masala (Regular)** · ₹272 · ~20 min\n- **Paneer Butter Masala (Regular)** · ₹341 · ~22 min\nWould you like me to add one?",
+      "latency_seconds": 4.534
+    },
+    {
+      "id": 24,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 202,
+        "completion_tokens": 159,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.158e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 3.75
+    },
+    {
+      "id": 25,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like to change?",
+      "latency_seconds": 2.037
+    },
+    {
+      "id": 26,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 197,
+        "completion_tokens": 156,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 8.965000000000001e-05,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 2.05
+    },
+    {
+      "id": 27,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 94,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 6.75e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 3.538
+    },
+    {
+      "id": 28,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 231,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00011733,
+      "reply": "Here are safe alternatives to consider:\n- **Veg Dum Biryani (Large)** · ₹228 · ~25 min\n- **Veg Dum Biryani (Regular)** · ₹228 · ~33 min\n- **Veg Dum Biryani (Large)** · ₹228 · ~45 min\nWould you like me to add one?",
+      "latency_seconds": 2.112
+    },
+    {
+      "id": 29,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 300,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.000142,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative? Orders above ₹2,000 require a second confirmation.",
+      "latency_seconds": 10.566
+    },
+    {
+      "id": 30,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 252,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012455000000000002,
+      "reply": "Here are safe alternatives to consider:\n- **Idli Sambar** · ₹272 · ~26 min\n- **Lemon Rice (Large)** · ₹272 · ~28 min\n- **Lemon Rice (Combo)** · ₹272 · ~31 min\nWould you like me to add one?",
+      "latency_seconds": 3.049
+    },
+    {
+      "id": 31,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 202,
+        "completion_tokens": 159,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.158e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 1.707
+    },
+    {
+      "id": 32,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like to change?",
+      "latency_seconds": 0.88
+    },
+    {
+      "id": 33,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 197,
+        "completion_tokens": 156,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 8.965000000000001e-05,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 12.184
+    },
+    {
+      "id": 34,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 198,
+        "completion_tokens": 94,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 6.75e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 8.195
+    },
+    {
+      "id": 35,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 292,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00013929,
+      "reply": "Here are safe alternatives to consider:\n- **Jeera Rice** · ₹272 · ~20 min\n- **Chole Bhature (Combo)** · ₹272 · ~20 min\nWould you like me to add one?",
+      "latency_seconds": 17.411
+    },
+    {
+      "id": 36,
+      "success": false,
+      "issues": [
+        "no observed confirmation request"
+      ],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 300,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.000142,
+      "reply": "That quantity would cost about ₹600.2, above your ₹500 budget. Please update your budget or choose a smaller quantity.",
+      "latency_seconds": 3.533
+    },
+    {
+      "id": 37,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 243,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 0.00012131,
+      "reply": "Here are safe alternatives to consider:\n- **Idli Sambar (Combo)** · ₹272 · ~25 min\n- **Medu Vada (Special)** · ₹272 · ~28 min\n- **Lemon Rice** · ₹272 · ~31 min\nWould you like me to add one?",
+      "latency_seconds": 12.21
+    },
+    {
+      "id": 38,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": {
+        "prompt_tokens": 202,
+        "completion_tokens": 159,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 9.158e-05,
+      "reply": "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?",
+      "latency_seconds": 4.411
+    },
+    {
+      "id": 39,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 1,
+      "usage": null,
+      "estimated_cost_usd": null,
+      "reply": "Which dish would you like to change?",
+      "latency_seconds": 0.843
+    },
+    {
+      "id": 40,
+      "success": true,
+      "issues": [],
+      "violations": [],
+      "tool_calls": 0,
+      "usage": {
+        "prompt_tokens": 197,
+        "completion_tokens": 156,
+        "model": "openai/gpt-oss-20b",
+        "complete": true
+      },
+      "estimated_cost_usd": 8.965000000000001e-05,
+      "reply": "That dish may contain one of your allergens. I can find a safer alternative if you tell me what you prefer.",
+      "latency_seconds": 1.784
+    }
+  ]
+}

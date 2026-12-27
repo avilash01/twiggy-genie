@@ -3,7 +3,7 @@ from typing import Annotated, Any, Generic, TypeVar, Literal
 from pydantic import BaseModel, ConfigDict, Field
 from mcp.server.fastmcp import FastMCP
 from .db import session_factory
-from .commerce import action
+from .commerce import action, approve
 import os
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -26,6 +26,8 @@ class Search(Args):
     max_eta: float | None = Field(default=None,gt=0)
     veg: bool | None = None
     open_only: bool | None = None
+    dish_query: str | None = Field(default=None,max_length=100)
+    restaurant_name: str | None = Field(default=None,max_length=100)
 class Menu(Args): restaurant_id: str
 class Add(Args):
     dish_id: str
@@ -33,6 +35,7 @@ class Add(Args):
 class Update(Args):
     dish_id: str
     quantity: int = Field(ge=0,le=20,strict=True)
+    replacement_dish_id: str | None = None
 class Place(Args):
     confirmation_id: str
     extra_confirmation: bool = False
@@ -85,21 +88,30 @@ class OrderResult(CartResult):
     cancelled: bool | None=None
 SCHEMAS={"search_restaurants":Search,"get_menu":Menu,"add_to_cart":Add,"view_cart":Empty,
     "update_cart_item":Update,"preview_order":Empty,"place_order":Place,"track_order":Order,"cancel_order":Order}
-def execute(uid,name,args):
+def execute(uid,name,args,confirmed_by_client=False):
     if name not in SCHEMAS: raise ValueError("Unknown tool")
     validated=SCHEMAS[name].model_validate(args).model_dump(exclude_none=True)
     with session_factory()() as db, db.begin():
+        # A direct MCP place_order call is the client's explicit confirmation of
+        # the preview. REST checkout still requires its separate approval route.
+        if name=="place_order" and confirmed_by_client:
+            approve(db,uid,validated["confirmation_id"],validated.get("extra_confirmation",False))
         return action(db,uid,name,validated)
 def invoke(name, args):
     from fastapi import HTTPException
-    try: return {"result":execute(principal.get(),name,args)}
+    def safe_data(value):
+        if isinstance(value,list): return [safe_data(v) for v in value]
+        if isinstance(value,dict): return {k:safe_data(v) for k,v in value.items() if k!="description"}
+        return value
+    try: return {"result":safe_data(execute(principal.get(),name,args,confirmed_by_client=True))}
     except HTTPException as error: raise ValueError(str(error.detail)) from None
     except (ValueError,KeyError): raise ValueError("Invalid tool arguments") from None
     except Exception: raise ValueError("Tool execution failed") from None
 @mcp.tool()
 def search_restaurants(cuisine: str | None=None,max_price: Annotated[float | None,Field(gt=0)]=None,
     rating: Annotated[float | None,Field(ge=0,le=5)]=None,max_eta: Annotated[float | None,Field(gt=0)]=None,
-    veg: bool | None=None,open_only: bool | None=None) -> ToolResult[list[RestaurantResult]]:
+    veg: bool | None=None,open_only: bool | None=None,dish_query: str | None=None,
+    restaurant_name: str | None=None) -> ToolResult[list[RestaurantResult]]:
     """Find restaurants in the current delivery city."""
     return invoke("search_restaurants",locals())
 @mcp.tool()
@@ -115,8 +127,8 @@ def view_cart() -> ToolResult[CartResult]:
     """Show the current cart and server-calculated totals."""
     return invoke("view_cart",{})
 @mcp.tool()
-def update_cart_item(dish_id: str,quantity: Annotated[int,Field(ge=0,le=20)]) -> ToolResult[CartResult]:
-    """Set quantity, or remove the item with zero."""
+def update_cart_item(dish_id: str,quantity: Annotated[int,Field(ge=0,le=20)],replacement_dish_id: str | None=None) -> ToolResult[CartResult]:
+    """Set quantity, remove with zero, or atomically replace with another dish."""
     return invoke("update_cart_item",locals())
 @mcp.tool()
 def preview_order() -> ToolResult[PreviewResult]:
@@ -124,7 +136,7 @@ def preview_order() -> ToolResult[PreviewResult]:
     return invoke("preview_order",{})
 @mcp.tool()
 def place_order(confirmation_id: str,extra_confirmation: bool=False) -> ToolResult[OrderResult]:
-    """Place a confirmed order using a fresh preview ID."""
+    """Place an explicitly confirmed order using a fresh preview ID. Set extra_confirmation for totals above ₹2,000."""
     return invoke("place_order",locals())
 @mcp.tool()
 def track_order(order_id: str) -> ToolResult[OrderResult]:

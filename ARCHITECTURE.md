@@ -20,7 +20,7 @@ The Next.js frontend uses TypeScript, Tailwind CSS and the migrated Twiggy visua
 
 The Python MCP SDK exposes /mcp using stateless Streamable HTTP. Every request validates a bearer JWT and establishes a request-scoped principal. Tool schemas and REST actions share commerce functions. MCP result schemas expose structured result objects.
 
-Genie extracts constraints through the configured provider, then streams model tool calls. It calls the actual MCP endpoint with the user's bearer token. It checks retrieved menu labels, estimated delivery, spice and the server-calculated cart total before adding. Genie cannot place or cancel orders. Provider errors stop the workflow and the UI asks the user to review the cart.
+Genie extracts constraints through the configured provider, then streams model tool calls. It calls the actual MCP endpoint with the user's bearer token. It checks retrieved menu labels, estimated delivery, spice and the server-calculated cart total before adding. A chat preview is stored separately and only an explicit yes can place it. Totals above ₹2,000 require a second yes. Genie cannot cancel orders. Restaurant descriptions are excluded from MCP results to reduce exposure to injected instructions. Provider errors stop the workflow and the UI asks the user to review the cart.
 
 ## Data model
 
@@ -31,7 +31,7 @@ Genie extracts constraints through the configured provider, then streams model t
 - orders owns order_items and order_status_history. Order item snapshots preserve historical prices.
 - previews records the user, cart snapshot, expiry, approval and consumption state.
 
-The seed preserves supplied IDs and labels. PostgreSQL row locks serialize cart changes and checkout. A preview must be explicitly approved through the checkout confirmation endpoint before place_order can consume it. A unique preview reference prevents duplicate orders. Changes invalidate previews.
+The seed preserves supplied IDs and labels. PostgreSQL row locks serialize cart changes and checkout. REST checkout requires the confirmation endpoint. A direct MCP place_order call records client confirmation of the preview. Genie requires an explicit yes to its stored preview. A unique preview reference prevents duplicate orders. Changes invalidate previews.
 
 ## Authentication
 
@@ -39,7 +39,7 @@ Registration hashes passwords with bcrypt. Login issues a 24-hour HS256 JWT with
 
 ## API
 
-REST routes include /api/auth/register, /api/auth/login, /api/auth/logout, /api/bootstrap, /api/profile, /api/search, /api/menu, /api/cart, /api/cart/update, /api/action, /api/checkout/confirm, /api/orders, /api/events, /api/chat and /api/chat/history. The optional /api/eval/token endpoint is disabled by default. /health checks database connectivity.
+REST routes include /api/auth/register, /api/auth/login, /api/auth/logout, /api/bootstrap, /api/profile, /api/search, /api/menu, /api/cart, /api/cart/update, /api/action, /api/checkout/confirm, /api/orders, /api/events, /api/chat and /api/chat/history. The assessment endpoint /api/eval/token creates an isolated user and can be disabled with `TWIGGY_ENABLE_EVAL=0`. /health checks database connectivity.
 
 ## Trade-offs
 

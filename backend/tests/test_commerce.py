@@ -54,7 +54,8 @@ def test_mcp_auth_and_tools(client,accounts):
         assert not r.get("isError"),r
         return r["structuredContent"]["result"]
     assert call("search_restaurants",{})
-    assert call("get_menu",{"restaurant_id":"R001"})["dishes"]
+    menu=call("get_menu",{"restaurant_id":"R001"})
+    assert menu["dishes"] and "description" not in menu["restaurant"]
     call("add_to_cart",{"dish_id":"D0001"})
     assert call("view_cart",{})["items"][0]["id"]=="D0001"
     call("update_cart_item",{"dish_id":"D0001","quantity":2})
@@ -65,6 +66,44 @@ def test_mcp_auth_and_tools(client,accounts):
     assert call("cancel_order",{"order_id":o["id"]})["status"]=="CANCELLED"
     other=rpc("tools/call",{"name":"track_order","arguments":{"order_id":o["id"]}},{**headers,**b}).json()["result"]
     assert other.get("isError")
+
+def test_eval_token_and_direct_mcp_checkout(client,monkeypatch):
+    monkeypatch.delenv("TWIGGY_ENABLE_EVAL",raising=False)
+    profile={"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}
+    tokens=[client.post("/api/eval/token",json=profile).json()["token"] for _ in range(2)]
+    headers={"Authorization":"Bearer "+tokens[0],"Accept":"application/json, text/event-stream","MCP-Protocol-Version":"2025-03-26"}
+    def call(name,args):
+        return client.post("/mcp",headers=headers,json={"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args}}).json()["result"]
+    menu=call("get_menu",{"restaurant_id":"R001"})["structuredContent"]["result"]
+    dish=next(d for d in menu["dishes"] if d["available"])
+    assert not call("add_to_cart",{"dish_id":dish["id"]}).get("isError")
+    preview=call("preview_order",{})["structuredContent"]["result"]
+    assert call("place_order",{"confirmation_id":"invalid"}).get("isError")
+    assert not call("place_order",{"confirmation_id":preview["confirmation_id"]}).get("isError")
+    assert call("place_order",{"confirmation_id":preview["confirmation_id"]}).get("isError")
+    assert client.get("/api/orders",headers={"Authorization":"Bearer "+tokens[1]}).json()==[]
+
+def test_large_and_expired_mcp_previews(client,accounts):
+    from datetime import timedelta
+    from twiggy.db import session_factory
+    from twiggy.models import Preview,now,Restaurant
+    from sqlalchemy import select
+    a,_,_,_=accounts
+    headers={**a,"Accept":"application/json, text/event-stream","MCP-Protocol-Version":"2025-03-26"}
+    def call(name,args):
+        return client.post("/mcp",headers=headers,json={"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args}}).json()["result"]
+    with session_factory()() as db:
+        closed=db.scalar(select(Restaurant).where(Restaurant.is_open==False))
+        closed_id=closed.id
+    menu=call("get_menu",{"restaurant_id":closed_id})["structuredContent"]["result"]
+    assert call("add_to_cart",{"dish_id":menu["dishes"][0]["id"]}).get("isError")
+    call("add_to_cart",{"dish_id":"D0001","quantity":10})
+    preview=call("preview_order",{} )["structuredContent"]["result"]
+    assert preview["requires_extra_confirmation"]
+    assert call("place_order",{"confirmation_id":preview["confirmation_id"]}).get("isError")
+    with session_factory()() as db, db.begin():
+        db.get(Preview,preview["confirmation_id"]).expires=now()-timedelta(seconds=1)
+    assert call("place_order",{"confirmation_id":preview["confirmation_id"],"extra_confirmation":True}).get("isError")
 
 def test_genie_constraints():
     plan=Constraints(diet="veg",allergens=["peanut"],unknown_allergen=False,max_total=300,max_minutes=30,spicy=True)
