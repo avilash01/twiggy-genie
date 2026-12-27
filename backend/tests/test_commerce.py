@@ -36,6 +36,8 @@ def test_discovery_filters_cart_and_status(client,accounts):
     dish=menu["dishes"][0]
     assert dish["distance_km"]>0 and dish["travel_minutes"]>=5
     assert dish["eta"]==dish["prep_minutes"]+dish["travel_minutes"]
+    filtered=client.get("/api/search",params={"rating":4.5,"max_price":500,"max_eta":60,"veg":True},headers=a).json()
+    assert all(r["rating"]>=4.5 and r["min_eta"]<=60 and r["matching"]==r["veg_matching"] for r in filtered)
     p={**boot["profile"],"allergens":["peanut"],"diet":"veg"}
     assert client.post("/api/profile",headers=a,json=p).status_code==200
     dishes=client.get("/api/menu",params={"id":"R001"},headers=a).json()["dishes"]

@@ -110,6 +110,7 @@ export default function Home(){
   const [data,setData]=useState<Bootstrap|null>(null),[ready,setReady]=useState(false),[page,setPage]=useState<"explore"|"genie"|"orders">("explore");
   const [modal,setModal]=useState<"profile"|"menu"|"preview"|null>(null),[menu,setMenu]=useState<Menu|null>(null),[preview,setPreview]=useState<Preview|null>(null);
   const [error,setError]=useState(""),[query,setQuery]=useState(""),[cuisine,setCuisine]=useState(""),[limit,setLimit]=useState(9);
+  const [maxPrice,setMaxPrice]=useState(""),[minRating,setMinRating]=useState(""),[maxEta,setMaxEta]=useState(""),[vegOnly,setVegOnly]=useState(false),[searchResults,setSearchResults]=useState<Restaurant[]>([]);
   const [messages,setMessages]=useState<ChatEntry[]>([]),[logs,setLogs]=useState<{tool:string;result:unknown}[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false);
   const [listening,setListening]=useState(false),[voiceSupported,setVoiceSupported]=useState(false),[voiceLanguage,setVoiceLanguage]=useState<"en-IN"|"hi-IN">("en-IN");
   const [liveOrderUpdate,setLiveOrderUpdate]=useState<{id:string;status:string}|null>(null);
@@ -125,6 +126,18 @@ export default function Home(){
   useEffect(()=>{if(!data)return;const controller=new AbortController();
     streamOrderEvents(controller.signal,event=>{setLiveOrderUpdate(event);refresh().catch(()=>{});}).catch(()=>{});
     return ()=>controller.abort();},[!!data]);
+  const profileKey=data?`${data.profile.city}|${data.profile.diet}|${data.profile.allergens.join(",")}`:"";
+  useEffect(()=>{if(!data)return;let active=true;const params=new URLSearchParams();
+    const typedCuisine=query&&data.restaurants.some(r=>r.cuisine.toLowerCase().includes(query.toLowerCase()));
+    if(query)params.set(typedCuisine?"cuisine":"restaurant_name",query);
+    if(cuisine)params.set("cuisine",cuisine);
+    if(maxPrice)params.set("max_price",maxPrice);
+    if(minRating)params.set("rating",minRating);
+    if(maxEta)params.set("max_eta",maxEta);
+    if(vegOnly)params.set("veg","true");
+    request<Restaurant[]>("/api/search?"+params.toString()).then(rows=>{if(active)setSearchResults(rows);}).catch(e=>{if(active)setError((e as Error).message);});
+    return ()=>{active=false;};
+  },[profileKey,query,cuisine,maxPrice,minRating,maxEta,vegOnly]);
   function run(fn:()=>Promise<void>){setError("");fn().catch(e=>setError((e as Error).message));}
   async function logout(){try{await request("/api/auth/logout",{});}finally{setToken("");setData(null);setMessages([]);setLogs([]);setModal(null);setPage("explore");}}
   function openMenu(id:string){run(async()=>{setMenu(await request<Menu>("/api/menu?id="+encodeURIComponent(id)));setModal("menu");});}
@@ -161,7 +174,7 @@ export default function Home(){
     window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text.replace(/[*#|]/g," "));utterance.lang=voiceLanguage;window.speechSynthesis.speak(utterance);}
   if(!ready)return <main className="shell">Loading Twiggy…</main>;
   if(!data)return <Auth onLogin={loggedIn}/>;
-  const restaurants=data.restaurants.filter(r=>(r.name+" "+r.cuisine).toLowerCase().includes(query.toLowerCase())&&(!cuisine||r.cuisine===cuisine));
+  const restaurants=searchResults;
   return <div className={page==="genie"?"genie-mode":""}>
     <header className="top"><div className="nav-wrap"><button className="brand" onClick={()=>setPage("explore")}><span className="brand-icon">✿</span>twiggy<span className="brand-dot">.</span></button>
       <nav>{(["explore","genie","orders"] as const).map(p=><button key={p} className={"nav-link "+(page===p?"active":"")} onClick={()=>setPage(p)}>{p==="genie"?"Genie chat":p==="explore"?"Explore":"Orders"}</button>)}</nav>
@@ -179,7 +192,11 @@ export default function Home(){
       <div className="content-grid">
         {page==="explore"&&<section className="discover"><div className="section-head"><div><div className="kicker">THE FOOD EDIT</div><h2>Explore restaurants</h2><p className="catalog-summary">Showing {restaurants.length} places in {data.profile.city}</p></div><span className="count">{restaurants.length} places</span></div>
           <div className="filters"><div className="search"><input placeholder="Search restaurants or cuisines" value={query} onChange={e=>{setQuery(e.target.value);setLimit(9);}}/></div>
-          <select value={cuisine} onChange={e=>setCuisine(e.target.value)}><option value="">All cuisines</option>{[...new Set(data.restaurants.map(r=>r.cuisine))].sort().map(c=><option key={c}>{c}</option>)}</select></div>
+          <select aria-label="Cuisine" value={cuisine} onChange={e=>{setCuisine(e.target.value);setLimit(9);}}><option value="">All cuisines</option>{[...new Set(data.restaurants.map(r=>r.cuisine))].sort().map(c=><option key={c}>{c}</option>)}</select></div>
+          <div className="commerce-filters"><select aria-label="Maximum dish price" value={maxPrice} onChange={e=>{setMaxPrice(e.target.value);setLimit(9);}}><option value="">Any price</option><option value="250">Up to ₹250</option><option value="500">Up to ₹500</option><option value="1000">Up to ₹1,000</option></select>
+            <select aria-label="Minimum restaurant rating" value={minRating} onChange={e=>{setMinRating(e.target.value);setLimit(9);}}><option value="">Any rating</option><option value="3.5">3.5+ stars</option><option value="4">4+ stars</option><option value="4.5">4.5+ stars</option></select>
+            <select aria-label="Maximum delivery ETA" value={maxEta} onChange={e=>{setMaxEta(e.target.value);setLimit(9);}}><option value="">Any ETA</option><option value="30">Within 30 min</option><option value="45">Within 45 min</option><option value="60">Within 60 min</option></select>
+            <button type="button" className={`chip ${vegOnly?"selected":""}`} aria-pressed={vegOnly} onClick={()=>{setVegOnly(v=>!v);setLimit(9);}}>Veg only</button></div>
           <div className="chips"><button className="chip selected" onClick={()=>setModal("profile")}>Diet: {data.profile.diet} · Edit</button></div>
           <RestaurantMap places={data.map_restaurants} cities={data.cities} initialCity={data.profile.city}/>
           <div className="cards">{restaurants.slice(0,limit).map((r,i)=><button className="restaurant" key={r.id} onClick={()=>openMenu(r.id)}>

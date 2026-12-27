@@ -23,6 +23,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .map-pin{stroke:#fff;stroke-width:2}.map-pin.pickup{fill:#2f7d62}.map-pin.dropoff{fill:#e76538}.map-courier{fill:#302b25;stroke:#fff;stroke-width:3}
 .delivery-map-foot{font-size:12px;color:#514b43}.map-disclaimer{font-size:10px;color:#867d70;margin:7px 0 0}
 .restaurant-map-panel{background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.commerce-filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.commerce-filters select{height:35px;max-width:none;font-size:12px}.commerce-filters .chip{height:35px}
 .restaurant-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
 .restaurant-map-heading h3{font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0}.restaurant-map-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
 .map-selects{display:flex;gap:7px}.map-city-select{display:grid;gap:4px;color:var(--muted);font-size:11px}.map-city-select select{height:34px;max-width:145px}
