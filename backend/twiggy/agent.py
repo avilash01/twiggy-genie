@@ -65,6 +65,23 @@ def clean(value):
     if isinstance(value,dict): return {k:clean(v) for k,v in value.items() if k!="description"}
     return value
 
+def model_result(name, value, plan, preferences):
+    """Keep the information needed for decisions within provider token limits."""
+    if name=="search_restaurants":
+        fields=("id","name","cuisine","rating","min_eta","is_open")
+        return [{k:r[k] for k in fields if k in r} for r in sorted(value,key=lambda r:r.get("min_eta",999))[:5]]
+    if name=="get_menu":
+        fields=("id","name","price","veg_type","jain_friendly","allergens","allergen_known","eta","spice_level","available")
+        dishes=[d for d in value["dishes"] if suitable(d,plan,preferences)]
+        dishes.sort(key=lambda d:(d["price"],d.get("eta",999)))
+        return {"restaurant":{k:value["restaurant"][k] for k in ("id","name")},
+                "dishes":[{k:d[k] for k in fields if k in d} for d in dishes[:8]]}
+    return clean(value)
+
+def cart_receipt(cart):
+    items=", ".join(f'{i["quantity"]} × {i["name"]}' for i in cart["items"])
+    return f"Your cart now contains {items}. Total including delivery and tax is ₹{cart['total']:g}. Please review your cart before placing an order."
+
 def event(data): return "data: "+json.dumps(data,ensure_ascii=False)+"\n\n"
 
 async def stream_chat(uid, token, text):
@@ -126,6 +143,7 @@ async def stream_chat(uid, token, text):
               messages=[{"role":"system","content":SYSTEM+" Constraints: "+plan.model_dump_json()},
                         *history,{"role":"user","content":text}]
               reply=""
+              cart_updated=False
               for _ in range(10):
                 stream=await client.chat.completions.create(model=model,temperature=0,messages=messages,tools=tools,stream=True)
                 calls={};part=""
@@ -150,9 +168,14 @@ async def stream_chat(uid, token, text):
                         args=json.loads(tc["function"]["arguments"] or "{}")
                         result=await call(name,args)
                         yield event({"tool":name,"result":clean(result)})
+                        if name=="add_to_cart":
+                            reply=cart_receipt(result)
+                            cart_updated=True
                     except (ValueError,KeyError,TypeError):
                         result={"error":"Tool request rejected. Check constraints and retrieve a suitable menu first."}
-                    messages.append({"role":"tool","tool_call_id":tc["id"],"content":json.dumps(clean(result),ensure_ascii=False)})
+                    messages.append({"role":"tool","tool_call_id":tc["id"],"content":json.dumps(model_result(name,result,plan,preferences) if "error" not in result else result,ensure_ascii=False)})
+                    if cart_updated: break
+                if cart_updated: break
               else: reply="I could not finish the request. Please review your cart."
         with session_factory()() as db, db.begin():
             db.add_all([ChatMessage(user_id=uid,role="user",text=text),ChatMessage(user_id=uid,role="assistant",text=reply)])
