@@ -150,11 +150,21 @@ def status(db,o):
         for stage in stages[current+1:target+1]:
             o.status=stage;db.add(StatusHistory(order_id=o.id,status=stage))
     progress=1.0 if o.status=="DELIVERED" else (min(1.0,max(0.0,(elapsed_seconds-45)/15)) if o.status=="OUT_FOR_DELIVERY" else 0.0)
-    route_distance_km=float(o.items[0].snapshot.get("distance_km",0)) if o.items else 0.0
-    return {**order_json(o),"items":[i.snapshot for i in o.items],
+    snapshots=[dict(row.snapshot) for row in o.items]
+    if snapshots and "distance_km" not in snapshots[0]:
+        first_row=o.items[0];dish=db.get(MenuItem,first_row.item_id);p=profile(db,o.user_id)
+        if dish and p:
+            distance,destination_lat,destination_lng=route_distance(dish.restaurant,p)
+            travel_minutes=math.ceil(distance*3+5)
+            snapshots[0].update(distance_km=round(distance,1),travel_minutes=travel_minutes,
+                                restaurant_lat=dish.restaurant.lat,restaurant_lng=dish.restaurant.lng,
+                                destination_lat=destination_lat,destination_lng=destination_lng,
+                                destination_exact=p.lat is not None)
+    route_distance_km=float(snapshots[0].get("distance_km",0)) if snapshots else 0.0
+    return {**order_json(o),"items":snapshots,
             "delivery_distance_km":route_distance_km,"distance_travelled_km":round(route_distance_km*progress,1),
             "delivery_progress":round(progress,3),
-            "travel_minutes":int(o.items[0].snapshot.get("travel_minutes",0)) if o.items else 0}
+            "travel_minutes":int(snapshots[0].get("travel_minutes",0)) if snapshots else 0}
 def get_order(db,uid,id, cancel=False):
     o=db.scalar(select(Order).where(Order.id==id,Order.user_id==uid).with_for_update())
     if not o: fail("Order not found",404)
