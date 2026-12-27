@@ -6,3 +6,5 @@
 .bubble{white-space:pre-line}
 .voice-controls{display:flex;gap:8px;margin-top:9px}.voice-controls button{border:0;background:transparent;color:#795539;font-size:11px;padding:3px 0;text-decoration:underline}.voice-controls button[aria-pressed=true]{color:#315c38;font-weight:700}
 .voice-controls{display:flex;gap:8px;margin-top:9px}.voice-controls button{border:0;background:transparent;color:#795539;font-size:11px;padding:3px 0;text-decoration:underline}.voice-controls button[aria-pressed=true]{color:#315c38;font-weight:700}
+.form-field textarea{font:inherit;font-family:monospace;border:1px solid var(--line);border-radius:9px;background:white;padding:10px;resize:vertical;width:100%}#mcp-result,#mcp-schema{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;font-size:12px;background:#eeeae0;padding:12px;border-radius:9px}#mcp-result:empty{display:none}#mcp-form summary{cursor:pointer;font-size:13px}
+.history-list,.tool-log{max-height:280px;overflow:auto;font-size:12px;overflow-wrap:anywhere}.tool-log pre{white-space:pre-wrap;overflow-wrap:anywhere}.panel details summary{cursor:pointer;font-weight:600;padding:5px 0}

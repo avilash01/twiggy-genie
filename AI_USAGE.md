@@ -1,7 +1,7 @@
-# AI assistance
+# AI usage
 
-Codex assisted with the initial implementation, interface illustrations, tests, documentation and subsequent fixes.
-The project uses a deterministic conversational parser. It does not call an external language model at runtime.
-The official MCP SDK client is used in the local integration test.
+Codex assisted with implementation, tests, documentation and interface work. Review the code and test results before submission.
 
-Review the source and test results before submission. Add any additional AI tools or manual changes you used to this log.
+At runtime, Genie uses local constraint parsing unless `TWIGGY_LLM_MODEL` and `OPENAI_API_KEY` are configured. The optional LangChain integration sends the user request to the configured OpenAI-compatible provider for structured constraint extraction. Commerce results and order actions are validated by the server and executed through MCP tools.
+
+The automated provider test uses a local HTTP fixture. A real external model and hosted deployment have not been verified. Record any additional AI tools or manual changes used before submission.

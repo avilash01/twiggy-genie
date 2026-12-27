@@ -1,24 +1,17 @@
 # Deployment handoff
 
-## Current state
+The server binds to loopback and has no public deployment URL. Run `npm test` before deploying.
 
-The repository contains a working local prototype. The MCP SDK integration is tested against a local HTTP client. There is no public deployment URL yet.
+## Hosting prerequisites
 
-## Runtime requirements
+- Node.js 24 or newer and `npm ci`
+- A persistent writable disk for `TWIGGY_DATA_DIR`
+- One application process per SQLite database
+- HTTPS termination and a reverse proxy configured for streaming responses
+- Restricted access to evaluation token creation, backups and operational logs
 
-- Node.js 24 or newer
-- Dependencies installed with `npm ci`
-- Persistent storage for the SQLite file in `TWIGGY_DATA_DIR`
-- A process manager that runs `npm start` and keeps the application running
+The current listener is loopback-only. Configure the production listener and trusted proxy deliberately for the chosen host after reviewing the authentication tests. Keep `TWIGGY_ENABLE_EVAL` unset unless a controlled evaluator needs it.
 
-The current build stores one shared profile and is intended for local use. A qualified developer must complete the account and per-user MCP requirements before making it available as a public service.
+Verify registration, login, cross-account isolation, all nine MCP tools and order tracking over HTTPS from a fresh client. Never log authorization headers or request bodies containing passwords.
 
-## Before submitting
-
-1. Complete the missing account, per-user MCP and evaluation-token features listed in the README.
-2. Deploy the completed service to a host with durable storage.
-3. Verify restaurant discovery, chat, cart review and order tracking from a fresh browser session.
-4. Verify the required MCP tools and test-token flow with an external client.
-5. Record the actual live URL in the submission form and keep the service available through January 31.
-
-The repository link is already in [SUBMISSION.md](SUBMISSION.md). The live link remains pending.
+Keep the service available through the submission deadline requirements. Record the verified live URL in [SUBMISSION.md](SUBMISSION.md).

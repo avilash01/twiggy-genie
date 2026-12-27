@@ -1,65 +1,59 @@
 # Twiggy Genie
 
-A local food-discovery and ordering prototype built from the supplied Twiggy dataset. Browse restaurants, set dietary preferences, chat with Genie, review a cart and follow a simulated delivery.
+Twiggy is a dietary-aware food ordering application with a responsive web interface, an authenticated Streamable HTTP MCP server and a conversational assistant. Orders and delivery statuses are simulated. The supplied dataset contains 120 restaurants and 3,000 dishes in six cities.
 
 ## Run locally
 
-Install Node.js 24 or newer, then run from this directory.
+Use Node.js 24 or newer.
 
 ```sh
 npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:3000`. No model API key is required. The server listens on the local machine. Set the `PORT` environment variable to change the port.
+Open http://127.0.0.1:3000 and create an account. Choose a password of at least 12 characters and at most 72 UTF-8 bytes. There are no shared test credentials. Register a local test account rather than committing credentials.
 
-Optional settings are listed in [`.env.example`](.env.example). The app reads environment variables from the process. Set them in your shell before running `npm start`.
+Explore restaurants, open Genie chat, or use **Open MCP console** to call tools directly. The chat and cart are scoped to the signed-in account. Review the cart before confirming an order.
 
-## Feature status
+## Stack and architecture
 
-| Feature | Status |
+The existing application uses Node.js, SQLite, browser JavaScript and CSS, bcrypt, the official MCP SDK and optional LangChain. See [ARCHITECTURE.md](ARCHITECTURE.md) and [MCP_TOOLS.md](MCP_TOOLS.md).
+
+Genie uses the same MCP tool schemas and implementation as external clients, through an in-process SDK transport. The HTTP MCP endpoint is http://127.0.0.1:3000/mcp. An external client must send a bearer token obtained from login or registration.
+
+## Configuration
+
+Set variables in the server environment. The example file is a reference and is not automatically loaded.
+
+| Variable | Purpose |
 |---|---|
-| Restaurant discovery, menus, cart and simulated orders | Local implementation |
-| Dietary filters and order previews | Local implementation |
-| MCP tools | Local SDK integration tested |
-| Streaming chat, order updates and voice controls | Local implementation |
-| Account signup, login and per-user MCP access | Pending |
-| Test logins and evaluation token endpoint | Unavailable |
-| Public live deployment | Pending |
+| `PORT` | Local HTTP port, default 3000 |
+| `TWIGGY_DATA_DIR` | Persistent SQLite directory, default runtime-data |
+| `TWIGGY_ENABLE_EVAL` | Set to 1 only for controlled evaluation-token creation |
+| `TWIGGY_LLM_MODEL` | Optional OpenAI-compatible model name |
+| `OPENAI_API_KEY` | Required only when the model is configured |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible provider base URL |
 
-There are no test logins in the current build. See [AI_USAGE.md](AI_USAGE.md) for the development assistance log.
-
-## Features
-
-- Responsive restaurant discovery with cuisine, rating, vegetarian and delivery-time filters.
-- Original illustrated food artwork, menu browsing, a live cart and order review.
-- Delivery profiles with city, address, diet, allergens and default budget.
-- Scripted Genie conversation with quantity changes, lower-spice swaps, cart previews and confirmation.
-- Dietary and allergen filtering in the commerce layer, closed-restaurant checks and a second confirmation for totals above ₹2,000.
-- Simulated order progression and cancellation before dispatch.
-- An official SDK Streamable HTTP endpoint at `/mcp` with eight tools and typed input and output schemas.
-- Live order updates in chat, repeat orders via “my usual”, and optional browser voice input and read-aloud.
+Without a model, Genie uses local constraint parsing. With a model, LangChain extracts structured constraints from the user's message. The provider receives that message. The server validates and executes commerce operations and retains explicit confirmation control. Provider errors leave the cart unchanged. Set secrets outside the repository.
 
 ## Verification
 
 ```sh
 npm test
-node evaluate.js
+npm run eval
+npm audit
 ```
 
-The test suite includes an official MCP SDK client connecting to the local HTTP endpoint and completing an order. Run it with the local server's port available to the test process.
+Tests cover account isolation, token expiry, MCP connectivity, checkout, pricing, conversation and a local provider fixture. Evaluation runs all 40 supplied intents through MCP and writes measured results to `eval-results.json`. These checks do not establish the availability of an external model or deployment.
 
-The evaluator runs all 40 supplied intents against the scripted agent and writes `eval-results.json`. The recorded run achieved 35/40 successes, zero observed constraint violations and 2.25 average tool calls. There is no model usage cost. Timing varies by machine. These figures describe the local harness.
+## Data and safety
 
-The five failed cases are IDs 5, 15, 20, 29 and 34. The requested dish or dessert is unavailable under the current city and dietary constraints. Genie offers a priced alternative in four of these cases and asks for a change in the remaining case. The harness keeps these separate from fulfilled requests and records the responses in `eval-results.json`.
+The original JSON and CSV files remain in `data/twiggy_genie_v1`. The application uses dataset dietary and allergen labels. The dataset does not provide ingredient verification or cross-contact guarantees. Unknown metadata is rejected for allergen-sensitive matching. Do not use this demo as a medical safety guarantee.
 
-## Scope and deployment status
+The demonstration pricing policy adds ₹29 delivery and 5% tax on the food subtotal. An empty cart has no fees. Prices and totals are computed by the server, and changing a cart invalidates its checkout preview.
 
-This is a single-profile local prototype. Profiles, carts and orders persist in `runtime-data/twiggy.sqlite`. Set `TWIGGY_DATA_DIR` to choose another directory. Enter optional latitude and longitude in the delivery profile for a location-specific ETA. Without them, ETA uses the city center. Address text is not geocoded. Genie uses deterministic language rules, without an external LLM.
+Passwords are bcrypt-hashed. Tokens are random, expire after 24 hours and are stored only as hashes. The browser keeps its token in session storage. SQLite also stores per-user chat history. Legacy data is preserved separately.
 
-The required sign-up, login, per-user bearer tokens and `/api/eval/token` endpoint are not implemented. The local `/mcp` endpoint has been verified with the official SDK client. This project is not ready for public deployment or the requested authenticated evaluation.
+## Deployment and feature status
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the components and remaining work.
-The draft application description is in [SUBMISSION.md](SUBMISSION.md).
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the current hosting requirements and outstanding submission checks.
-See [MCP_TOOLS.md](MCP_TOOLS.md) for the local tool contract.
+This build binds to loopback. See [DEPLOYMENT.md](DEPLOYMENT.md) before considering hosting. The requested Next.js, FastAPI, PostgreSQL and JWT stack is not implemented in this retained Node.js/SQLite application. Remote hosting, real-provider validation and incognito deployment checks remain pending. [REQUIREMENTS.md](REQUIREMENTS.md) tracks the gaps. [AI_USAGE.md](AI_USAGE.md) records development assistance.

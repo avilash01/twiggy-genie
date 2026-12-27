@@ -1,37 +1,38 @@
 {
   "summary": {
     "tasks": 40,
-    "successes": 35,
+    "successes": 33,
     "alternatives_offered": 4,
     "constraint_violations": 0,
-    "average_tool_calls": 2.25,
-    "average_latency_ms": 0.76,
+    "average_tool_calls": 12.75,
+    "average_latency_ms": 13.09,
     "llm_cost_inr": 0
   },
   "results": [
     {
       "id": 1,
-      "success": true,
+      "success": false,
       "violations": [],
       "calls": 5,
       "alternative_offered": false,
-      "latency_ms": 3.536
+      "response": "I couldn’t find a matching dish in Bengaluru within those constraints. Would you like to change the dish or budget?",
+      "latency_ms": 83.635
     },
     {
       "id": 2,
       "success": true,
       "violations": [],
-      "calls": 5,
+      "calls": 12,
       "alternative_offered": false,
-      "latency_ms": 1.113
+      "latency_ms": 42.414
     },
     {
       "id": 3,
       "success": true,
       "violations": [],
-      "calls": 1,
+      "calls": 20,
       "alternative_offered": true,
-      "latency_ms": 2.135
+      "latency_ms": 22.866
     },
     {
       "id": 4,
@@ -39,48 +40,48 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.05
+      "latency_ms": 2.999
     },
     {
       "id": 5,
       "success": false,
       "violations": [],
-      "calls": 1,
-      "alternative_offered": true,
-      "response": "That exact dish is unavailable within your constraints in Pune. Would you like 10 × Chilli Paneer (Regular) for ₹3410 instead?",
-      "latency_ms": 1.278
+      "calls": 20,
+      "alternative_offered": false,
+      "response": "I couldn’t find a matching dish in Pune within those constraints. Would you like to change the dish or budget?",
+      "latency_ms": 21.564
     },
     {
       "id": 6,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.958
+      "latency_ms": 15.871
     },
     {
       "id": 7,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.631
+      "latency_ms": 16.702
     },
     {
       "id": 8,
       "success": true,
       "violations": [],
-      "calls": 5,
+      "calls": 22,
       "alternative_offered": false,
-      "latency_ms": 0.738
+      "latency_ms": 20.604
     },
     {
       "id": 9,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 10,
       "alternative_offered": false,
-      "latency_ms": 0.536
+      "latency_ms": 7.511
     },
     {
       "id": 10,
@@ -88,7 +89,7 @@
       "violations": [],
       "calls": 1,
       "alternative_offered": false,
-      "latency_ms": 0.215
+      "latency_ms": 2.07
     },
     {
       "id": 11,
@@ -96,48 +97,48 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.012
+      "latency_ms": 1.928
     },
     {
       "id": 12,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 21,
       "alternative_offered": false,
-      "latency_ms": 0.878
+      "latency_ms": 13.116
     },
     {
       "id": 13,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.965
+      "latency_ms": 15.57
     },
     {
       "id": 14,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 17,
       "alternative_offered": false,
-      "latency_ms": 1.57
+      "latency_ms": 10.669
     },
     {
       "id": 15,
       "success": false,
       "violations": [],
-      "calls": 1,
+      "calls": 19,
       "alternative_offered": true,
-      "response": "That exact dish is unavailable within your constraints in Delhi. Would you like 2 × Kung Pao Chicken (Regular) for ₹456 instead?",
-      "latency_ms": 1.671
+      "response": "That exact dish is unavailable within your constraints in Delhi. Would you like 2 × Chicken Kathi Roll instead? Food ₹342, estimated cart total ₹388.1.",
+      "latency_ms": 15.035
     },
     {
       "id": 16,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 12,
       "alternative_offered": false,
-      "latency_ms": 1.273
+      "latency_ms": 8.641
     },
     {
       "id": 17,
@@ -145,7 +146,7 @@
       "violations": [],
       "calls": 1,
       "alternative_offered": false,
-      "latency_ms": 0.237
+      "latency_ms": 3.048
     },
     {
       "id": 18,
@@ -153,48 +154,49 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.018
+      "latency_ms": 1.591
     },
     {
       "id": 19,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.691
+      "latency_ms": 11.799
     },
     {
       "id": 20,
       "success": false,
       "violations": [],
-      "calls": 1,
+      "calls": 15,
       "alternative_offered": false,
       "response": "I couldn’t find a matching dish in Mumbai within those constraints. Would you like to change the dish or budget?",
-      "latency_ms": 0.82
+      "latency_ms": 11.931
     },
     {
       "id": 21,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 18,
       "alternative_offered": false,
-      "latency_ms": 0.623
+      "latency_ms": 14.03
     },
     {
       "id": 22,
-      "success": true,
+      "success": false,
       "violations": [],
-      "calls": 5,
-      "alternative_offered": false,
-      "latency_ms": 0.728
+      "calls": 20,
+      "alternative_offered": true,
+      "response": "That exact dish is unavailable within your constraints in Hyderabad. Would you like 2 × Chettinad Chicken (Large) instead? Food ₹368, estimated cart total ₹415.4.",
+      "latency_ms": 13.029
     },
     {
       "id": 23,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 12,
       "alternative_offered": false,
-      "latency_ms": 0.495
+      "latency_ms": 11.705
     },
     {
       "id": 24,
@@ -202,7 +204,7 @@
       "violations": [],
       "calls": 1,
       "alternative_offered": false,
-      "latency_ms": 0.155
+      "latency_ms": 4.24
     },
     {
       "id": 25,
@@ -210,48 +212,48 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.008
+      "latency_ms": 2.492
     },
     {
       "id": 26,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.627
+      "latency_ms": 12.978
     },
     {
       "id": 27,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.519
+      "latency_ms": 9.491
     },
     {
       "id": 28,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 16,
       "alternative_offered": false,
-      "latency_ms": 0.929
+      "latency_ms": 8.307
     },
     {
       "id": 29,
       "success": false,
       "violations": [],
-      "calls": 1,
+      "calls": 20,
       "alternative_offered": true,
-      "response": "That exact dish is unavailable within your constraints in Pune. Would you like 2 × Butter Chicken (Special) for ₹572 instead?",
-      "latency_ms": 1.555
+      "response": "That exact dish is unavailable within your constraints in Pune. Would you like 2 × Chicken Kathi Roll instead? Food ₹272, estimated cart total ₹314.6.",
+      "latency_ms": 13.718
     },
     {
       "id": 30,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 11,
       "alternative_offered": false,
-      "latency_ms": 0.742
+      "latency_ms": 8.636
     },
     {
       "id": 31,
@@ -259,7 +261,7 @@
       "violations": [],
       "calls": 1,
       "alternative_offered": false,
-      "latency_ms": 0.265
+      "latency_ms": 4.235
     },
     {
       "id": 32,
@@ -267,48 +269,48 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.03
+      "latency_ms": 1.332
     },
     {
       "id": 33,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 20,
       "alternative_offered": false,
-      "latency_ms": 0.953
+      "latency_ms": 9.613
     },
     {
       "id": 34,
       "success": false,
       "violations": [],
-      "calls": 1,
+      "calls": 16,
       "alternative_offered": false,
       "response": "I couldn’t find a matching dish in Hyderabad within those constraints. Would you like to change the dish or budget?",
-      "latency_ms": 0.593
+      "latency_ms": 7.792
     },
     {
       "id": 35,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 21,
       "alternative_offered": false,
-      "latency_ms": 0.645
+      "latency_ms": 10.776
     },
     {
       "id": 36,
       "success": true,
       "violations": [],
-      "calls": 5,
+      "calls": 23,
       "alternative_offered": false,
-      "latency_ms": 0.767
+      "latency_ms": 17.84
     },
     {
       "id": 37,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 14,
       "alternative_offered": false,
-      "latency_ms": 0.544
+      "latency_ms": 10.804
     },
     {
       "id": 38,
@@ -316,7 +318,7 @@
       "violations": [],
       "calls": 1,
       "alternative_offered": false,
-      "latency_ms": 0.136
+      "latency_ms": 3.047
     },
     {
       "id": 39,
@@ -324,15 +326,15 @@
       "violations": [],
       "calls": 0,
       "alternative_offered": false,
-      "latency_ms": 0.006
+      "latency_ms": 6.973
     },
     {
       "id": 40,
       "success": true,
       "violations": [],
-      "calls": 3,
+      "calls": 21,
       "alternative_offered": false,
-      "latency_ms": 0.634
+      "latency_ms": 22.857
     }
   ]
 }
