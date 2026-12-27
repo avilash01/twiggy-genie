@@ -73,7 +73,7 @@ With the backend running and a real Groq key configured, run from the repository
 python scripts/eval_intents.py --base http://127.0.0.1:8000 --count 40 --delay 10 --input-price 0.17 --output-price 0.36
 ~~~
 
-The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the actual model and current provider pricing. The runner calls the live chat API, checks observed cart constraints and order creation, and reports success, violations, tool calls, latency and estimated cost when usage is available. It does not automatically verify every recommendation in prose. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for results and limitations.
+The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the actual model and current provider pricing. The runner calls the live chat API, checks observed cart constraints and order creation, and reports success, violations, tool calls, latency and estimated cost when usage is available. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for the 40 intent results and limitations.
 
 The source dataset does not contain full ingredient or cross-contact information. Listed dietary and allergen labels cannot guarantee medical safety.
 

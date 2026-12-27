@@ -21,3 +21,18 @@ The price arguments are USD per million input and output tokens. The example use
 The initial 25-case run in `eval-baseline.json` succeeded on 14 cases. Repeated model tool calls exhausted the primary model's request allowance and some requests failed with HTTP 429. The agent now uses bounded catalog searches and code-level checks for straightforward food requests. It can fall back to GPT-OSS 20B on a Groq rate-limit response. The next real-provider run used 20B explicitly.
 
 See `eval-results.json` for the latest individual outcomes, including failures. Run results depend on provider availability and the configured model. Do not treat fixture-based tests as live-provider results.
+
+## Latest live-provider run
+
+Run from the repository root against local PostgreSQL and the Groq `openai/gpt-oss-20b` model after the catalog selection changes.
+
+| Metric | Result |
+| --- | ---: |
+| Sample intents | 40 of 40 |
+| Task checks passed | 40 of 40 |
+| Observed constraint violations | 0 |
+| Average MCP tool calls | 1.75 |
+| Average latency | 4.384 seconds |
+| Estimated provider cost | $0.003647 |
+
+See `eval-results.json` for per-intent evidence. This is the runner's heuristic assessment, not an independent human review of every response. The deployed service was also checked separately with a fresh test token. A real chat request searched the catalog, retrieved a menu, added a safe spicy vegetarian item, returned a preview, and placed an order after the explicit chat reply `yes`.
