@@ -1,7 +1,16 @@
 "use client";
-import {useEffect,useState,FormEvent,ReactNode} from "react";
+import {useEffect,useState,useRef,FormEvent,ReactNode} from "react";
 import {request,action,getToken,setToken,streamChat,mcpRpc} from "./api";
 import type {Bootstrap,Cart,ChatEntry,Dish,Menu,Order,Preview,Profile,Restaurant,Tool} from "./types";
+
+function ChatText({text}:{text:string}){
+  return <div className="chat-text">{text.split("\n").filter(line=>line.trim()).map((line,i)=>{
+    const bullet=/^\s*[-*•]\s+/.test(line);
+    const content=line.replace(/^\s*[-*•]\s+/,"");
+    return <div key={i} className={bullet?"chat-line bullet":"chat-line"}>{content.split(/(\*\*[^*]+\*\*)/g).map((part,j)=>
+      part.startsWith("**")&&part.endsWith("**")?<strong key={j}>{part.slice(2,-2)}</strong>:part)}</div>;
+  })}</div>;
+}
 
 function Dialog({title,close,children}:{title:string;close?:()=>void;children:ReactNode}){
   return <div className="overlay"><section role="dialog" aria-modal="true" aria-label={title} className="dialog-card">
@@ -35,6 +44,8 @@ export default function Home(){
   const [modal,setModal]=useState<"profile"|"menu"|"preview"|"mcp"|null>(null),[menu,setMenu]=useState<Menu|null>(null),[preview,setPreview]=useState<Preview|null>(null);
   const [error,setError]=useState(""),[query,setQuery]=useState(""),[cuisine,setCuisine]=useState(""),[limit,setLimit]=useState(9);
   const [messages,setMessages]=useState<ChatEntry[]>([]),[logs,setLogs]=useState<{tool:string;result:unknown}[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false);
+  const messageList=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const el=messageList.current;if(el)el.scrollTop=el.scrollHeight;},[messages,busy,page]);
   const [tools,setTools]=useState<Tool[]>([]),[tool,setTool]=useState(""),[args,setArgs]=useState("{}"),[result,setResult]=useState("");
   async function refresh(){const d=await request<Bootstrap>("/api/bootstrap");setData(d);}
   async function loggedIn(){await refresh();const h=await request<ChatEntry[]>("/api/chat/history");setMessages(h);setReady(true);}
@@ -62,8 +73,8 @@ export default function Home(){
       if(ev.word)setMessages(m=>m.map((x,i)=>i===m.length-1?{...x,text:x.text+ev.word}:x));
       if(ev.tool)setLogs(l=>[...l,{tool:ev.tool!,result:ev.result}]);
       if(ev.done&&ev.reply)setMessages(m=>m.map((x,i)=>i===m.length-1?{...x,text:ev.reply!}:x));
-      if(ev.error)setError(ev.error);
-    }).then(refresh).catch(e=>setError((e as Error).message)).finally(()=>setBusy(false));}
+      if(ev.error){setError(ev.error);setMessages(m=>m.map((x,i)=>i===m.length-1&&!x.text?{...x,text:"Genie couldn’t finish this request. Please check your cart before retrying."}:x));}
+    }).then(()=>refresh().catch(()=>{})).catch(e=>{setError((e as Error).message);setMessages(m=>m.filter((x,i)=>i!==m.length-1||!!x.text));}).finally(()=>setBusy(false));}
   function openMcp(){run(async()=>{await mcpRpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"twiggy-web",version:"1"}});
     const r=await mcpRpc("tools/list");setTools(r.tools);setTool(r.tools[0]?.name||"");setArgs("{}");setResult("");setModal("mcp");});}
   function callMcp(){run(async()=>{const parsed=JSON.parse(args);if(["place_order","cancel_order"].includes(tool)&&!window.confirm("Confirm this simulated order action?"))return;
@@ -95,10 +106,11 @@ export default function Home(){
             <div className="card-body min-w-0"><h3>{r.name}</h3><p>{r.cuisine} · {r.city}</p><div className="card-meta">◷ ~{r.min_eta} min · {r.is_open?"Open":"Closed"}</div></div></button>)}</div>
           {!restaurants.length&&<p>No matching restaurants.</p>}{limit<restaurants.length&&<button className="outline more" onClick={()=>setLimit(limit+9)}>Show more</button>}</section>}
         <aside className="side">
-          <section className="panel chat-panel" id="chat-panel"><div className="panel-heading"><span className="genie-icon">✦</span><div><h3>Genie chat</h3><p>{data.agent_mode==="llm"?"AI provider configured":"Provider not configured"}</p></div></div>
-            <div className="messages overscroll-contain">{messages.length?messages.map((m,i)=><div key={i} className={"bubble "+(m.role==="user"?"user":"bot")}>{m.text||"Thinking…"}</div>):<div className="bubble bot">Tell me what you are craving.</div>}</div>
-            <div className="suggestions"><button onClick={()=>send("Find something spicy under 300")}>Spicy under ₹300</button><button onClick={()=>send("Find a quick vegetarian meal")}>Quick vegetarian</button></div>
-            <form className="chat-form" onSubmit={e=>{e.preventDefault();send(input);}}><input value={input} onChange={e=>setInput(e.target.value)} placeholder="Ask Genie…" required/><button disabled={busy} aria-label="Send">↑</button></form>
+          <section className="panel chat-panel" id="chat-panel"><div className="panel-heading"><span className="genie-icon" aria-hidden="true">✦</span><div><div className="chat-kicker">YOUR FOOD ASSISTANT</div><h3>Genie chat</h3><p>{data.agent_mode==="llm"?"Find meals that fit your preferences":"Chat is currently unavailable"}</p></div></div>
+            <div ref={messageList} className="messages overscroll-contain" role="log" aria-label="Genie conversation" aria-live="polite">{messages.length?messages.map((m,i)=><div key={i} className={"bubble "+(m.role==="user"?"user":"bot")}><span className="bubble-label">{m.role==="user"?"You":"Genie"}</span>{m.text?<ChatText text={m.text}/>:<span className="thinking">Genie is thinking…</span>}</div>):<div className="chat-welcome"><span aria-hidden="true">✦</span><strong>What are you craving?</strong><p>Ask for a meal, a budget or a dietary preference. I can help you find options and review your cart.</p></div>}</div>
+            <div className="suggestions" aria-label="Suggested prompts"><button disabled={busy||data.agent_mode!=="llm"} onClick={()=>send("Find something spicy under 300")}>Spicy under ₹300</button><button disabled={busy||data.agent_mode!=="llm"} onClick={()=>send("Find a quick vegetarian meal")}>Quick vegetarian</button></div>
+            <form className="chat-form" onSubmit={e=>{e.preventDefault();send(input);}}><input aria-label="Message Genie" value={input} onChange={e=>setInput(e.target.value)} placeholder="Ask Genie about a meal…" maxLength={2000} disabled={data.agent_mode!=="llm"} required/><button disabled={busy||!input.trim()||data.agent_mode!=="llm"} aria-label="Send message">↑</button></form>
+            <p className="chat-hint">Genie can help with your cart. You confirm orders at checkout.</p>
             {!!logs.length&&<details className="tool-log"><summary>MCP tool results · {logs.length}</summary>{logs.map((l,i)=><details key={i}><summary>{l.tool}</summary><pre>{JSON.stringify(l.result,null,2)}</pre></details>)}</details>}
           </section>
           <CartPanel cart={data.cart} change={change} review={review}/>
