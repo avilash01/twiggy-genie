@@ -31,8 +31,12 @@ Only describe delivery as an estimate. Reply in the language the user is using. 
 
 def guard_constraints(plan,text):
     t=text.lower().replace("tree nuts","tree_nut").replace("tree nut","tree_nut")
-    aliases={"peanut":"peanut","peanuts":"peanut","tree_nut":"tree_nut","dairy":"dairy","milk":"dairy",
-             "gluten":"gluten","soy":"soy","egg":"egg","eggs":"egg","shellfish":"shellfish","prawns":"shellfish"}
+    aliases={"peanut":"peanut","peanuts":"peanut","tree_nut":"tree_nut","nuts":"tree_nut","nut":"tree_nut",
+             "almond":"tree_nut","cashew":"tree_nut","walnut":"tree_nut","dairy":"dairy","milk":"dairy",
+             "paneer":"dairy","cheese":"dairy","butter":"dairy","cream":"dairy","gluten":"gluten","wheat":"gluten",
+             "soy":"soy","soya":"soy","egg":"egg","eggs":"egg","shellfish":"shellfish","prawn":"shellfish",
+             "prawns":"shellfish","shrimp":"shellfish","crab":"shellfish"}
+    unsupported_allergens={"sesame","mustard","celery","lupin","mollusc","molluscs","sulfite","sulphite"}
     named_food_avoid=False
     for match in re.finditer(r"\b(?:allergy|allergic)\s+(?:of|to|from)\s+([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)(?=\s+(?:so|but|please|add|find|order|put|any|another|other|item|dish|food|in|to)\b|[,;.!?]|$)",t):
         phrase=match.group(1).strip()
@@ -44,7 +48,9 @@ def guard_constraints(plan,text):
     avoid_words={word for phrase in plan.avoid_terms for word in phrase.split()}
     for m in re.finditer(r"\b(?:no|without|allergic (?:to|of|from)|allergy (?:to|of|from))\s+([a-z_]+)(?:\s+(?:and|or)\s+([a-z_]+))?|\b([a-z_]+)-free\b",t):
         for word in filter(None,m.groups()):
-            if word not in aliases:
+            if word in unsupported_allergens:
+                unsupported.append(word)
+            elif word not in aliases:
                 if word not in avoid_words: unsupported.append(word)
             else: allergens.add(aliases[word])
     if unsupported: plan.unknown_allergen=True
@@ -136,7 +142,8 @@ async def route_food(text,plan,preferences,call):
     stop={"order","add","get","me","a","an","the","some","something","food","meal","lunch","dinner","breakfast",
           "light","quick","please","under","below","for","in","minutes","minute","arrives","that","is","i","am","no",
           "without","vegetarian","veg","jain","nonveg","spicy","hot","budget","of","from","whatever","they","recommend",
-          "and","or","two","three","office","find","want","allergic","allergy","to","of","from","free","item","craving","for","ten","so","any","other","cart","another","alternative","have","else","anything"}
+          "and","or","two","three","office","find","want","allergic","allergy","to","of","from","free","item","craving","for","ten","so","any","other","cart","another","alternative","have","else","anything",
+          "dont","don","t","it","avoid","skip","add","remove"}
     stop.update(re.findall(r"[a-z]+",(cuisine or "").lower()))
     if cuisine:
         for alias,value in CUISINES.items():
@@ -158,32 +165,44 @@ async def route_food(text,plan,preferences,call):
     wants_order=bool(re.match(r"\s*(order|add|get me|i want)\b",lower) or re.search(r"\bfor two\b",lower))
     budget=min(preferences.budget,plan.max_total) if plan.max_total else preferences.budget
     if wants_order and not 1<=quantity<=20: return "Please choose a quantity between 1 and 20."
-    if wants_order and plan.avoid_terms:
+    if plan.avoid_terms:
         existing=await call("view_cart",{})
         for item in existing["items"]:
             if any(term in item["name"].lower() for term in plan.avoid_terms):
                 await call("update_cart_item",{"dish_id":item["id"],"quantity":0})
+        existing=await call("view_cart",{})
+    else:
+        existing=await call("view_cart",{})
     restaurants=await call("search_restaurants",args)
-    candidates=[]
+    candidates=[];restaurant_conflict=False
     for r in sorted(restaurants,key=lambda r:r.get("min_eta",999))[:5]:
         menu=await call("get_menu",{"restaurant_id":r["id"]})
         for d in menu["dishes"]:
             name=d["name"].lower()
             if not all(w in name for w in terms) or not suitable(d,plan,preferences): continue
             budget=min(preferences.budget,plan.max_total) if plan.max_total else preferences.budget
-            if breakdown([{**d,"quantity":1}])["total"]<=budget: candidates.append(d)
+            same_restaurant=(not wants_order or not existing["items"] or
+                             all(i["restaurant_id"]==d["restaurant_id"] for i in existing["items"]))
+            if wants_order and existing["items"] and not same_restaurant: restaurant_conflict=True
+            proposed=(existing["items"]+[{**d,"quantity":quantity}] if wants_order
+                      else [{**d,"quantity":1}])
+            if same_restaurant and breakdown(proposed)["total"]<=budget: candidates.append(d)
         if candidates and (not wants_order or any(breakdown([{**d,"quantity":quantity}])["total"]<=budget for d in candidates)): break
     if not candidates:
         suffix=" Orders above ₹2,000 require a second confirmation." if quantity>1 else ""
+        if restaurant_conflict:
+            return (f"Your cart has items from {existing['items'][0]['restaurant']}. Twiggy can only combine dishes from one restaurant per order. "
+                    "I kept your current cart. Clear it from the cart panel to switch restaurants, then ask me again.")
         return "I couldn’t find a matching dish within your dietary, allergen and budget constraints. Would you like an alternative?"+suffix
     candidates.sort(key=lambda d:(d["price"],d.get("eta",999)))
     if wants_order:
-        total=breakdown([{**candidates[0],"quantity":quantity}])["total"]
+        total=breakdown(existing["items"]+[{**candidates[0],"quantity":quantity}])["total"]
         if total>budget:
             extra=" This exceeds ₹2,000 and would require a second confirmation." if total>2000 else ""
             return f"That quantity would cost about ₹{total:g}, above your ₹{budget:g} budget. Would you like to increase your budget or choose a smaller quantity?"+extra
         try: added=await call("add_to_cart",{"dish_id":candidates[0]["id"],"quantity":quantity})
-        except ValueError: return "I couldn’t add that dish to your current cart. Please review the cart and budget."
+        except ValueError:
+            return "I couldn’t add that item because the cart changed or the restaurant is unavailable. Your current cart is unchanged; please review it and try again."
         preview=await call("preview_order",{})
         remember_preview(preferences.uid,preview["confirmation_id"])
         reply=cart_receipt(added)+"\nReply yes to place this order."
@@ -394,12 +413,22 @@ async def stream_chat(uid, token, text):
         with session_factory()() as db:
             history=db.scalars(select(ChatMessage).where(ChatMessage.user_id==uid).order_by(ChatMessage.created.desc()).limit(20)).all()
             history=[{"role":m.role,"content":m.text} for m in reversed(history)]
-        response,model=await create_completion(client,model,temperature=0,
-          response_format={"type":"json_object"},messages=[
-          {"role":"system","content":"Extract constraints from the latest request as JSON with diet (veg, jain, eggetarian, nonveg or null), allergens (array of peanut, tree_nut, dairy, gluten, soy, egg, shellfish), unknown_allergen (boolean, true only for an unsupported ingredient allergen), avoid_terms (dish-name words the user says to avoid, such as dosa when they say they are allergic to dosa), max_total (number or null), max_minutes (number or null), spicy (boolean). A named dish is not a standard allergen: avoid matching dish names and continue with a safe alternative when requested. Understand Hindi and Hinglish requests. Carry relevant restrictions into follow-up requests. Do not infer permission to order."},
-          *history,{"role":"user","content":text}])
-        usage_records=[usage_counts(response.usage)]
-        plan=guard_constraints(Constraints.model_validate_json(response.choices[0].message.content),text)
+        simple_request=bool(re.search(r"\b(?:order|add|get|find|want|allergy|allergic|avoid|skip|don't add|do not add)\b",text,re.I))
+        if simple_request:
+            # Straightforward ordering and safety language is parsed locally so a
+            # Groq timeout/rate limit cannot block basic cart actions or allergy removal.
+            plan=Constraints(diet=None,allergens=[],unknown_allergen=False,spicy=False)
+            for message in history:
+                if message["role"]=="user": plan=guard_constraints(plan,message["content"])
+            plan=guard_constraints(plan,text)
+            usage_records=[None];model="local-guardrails"
+        else:
+            response,model=await create_completion(client,model,temperature=0,
+              response_format={"type":"json_object"},messages=[
+              {"role":"system","content":"Extract constraints from the latest request as JSON with diet (veg, jain, eggetarian, nonveg or null), allergens (array of peanut, tree_nut, dairy, gluten, soy, egg, shellfish), unknown_allergen (boolean, true only for an unsupported ingredient allergen), avoid_terms (dish-name words the user says to avoid, such as dosa when they say they are allergic to dosa), max_total (number or null), max_minutes (number or null), spicy (boolean). A named dish is not a standard allergen: avoid matching dish names and continue with a safe alternative when requested. Understand Hindi and Hinglish requests. Carry relevant restrictions into follow-up requests. Do not infer permission to order."},
+              *history,{"role":"user","content":text}])
+            usage_records=[usage_counts(response.usage)]
+            plan=guard_constraints(Constraints.model_validate_json(response.choices[0].message.content),text)
         if plan.unknown_allergen:
             yield event({"done":True,"reply":"I cannot verify that allergen from the supplied data. Please clarify.","cart":None}); return
         with session_factory()() as db:

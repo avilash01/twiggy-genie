@@ -87,6 +87,7 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
   const remaining=expectedAt?Math.max(0,Math.ceil((expectedAt-clockNow)/60000)):estimate;
   const delivered=orderStatus==="DELIVERED";
   const cancelled=orderStatus==="CANCELLED";
+  const pickedUp=["OUT_FOR_DELIVERY","DELIVERED"].includes(orderStatus||"");
   const routeUrl=dish.destination_exact
     ?`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${dish.restaurant_lat},${dish.restaurant_lng};${dish.destination_lat},${dish.destination_lng}`
     :`https://www.openstreetmap.org/?mlat=${dish.restaurant_lat}&mlon=${dish.restaurant_lng}#map=15/${dish.restaurant_lat}/${dish.restaurant_lng}`;
@@ -146,7 +147,8 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
   return <section className="delivery-map" aria-label={`${tracking?"Delivery progress":"Estimated delivery route"} in ${city}`}>
     <div className="delivery-map-head"><div><div className="kicker">{tracking?"ESTIMATED ARRIVAL":"DELIVERY ROUTE"}</div><strong>{tracking?(delivered?"Delivered":cancelled?"Cancelled":expectedAt?`Arrives by ${new Date(expectedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:`About ${estimate} min`):`${roadKm?roadKm.toFixed(1):total.toFixed(1)} km ${roadKm?"road distance":"estimated distance"}`}</strong>{tracking&&!delivered&&!cancelled&&<span className="eta-countdown">About {remaining} min away</span>}{tracking&&<span className="delivery-stage">{orderStatus?.replaceAll("_"," ")||"Order placed"}</span>}</div><span className="map-city">{city}</span></div>
     <div className="map-canvas street-map" ref={mapElement} role="img" aria-label={`Street map route from ${dish.restaurant} to ${dish.destination_exact?"your delivery address":"the approximate city center"}`} />
-    <div className="delivery-map-foot"><span>◷ {tracking?`~${estimate} min total estimate (${travel} min travel)`: `${travel} min travel estimate`}</span><span>{tracking?`${((roadKm??total)*Math.max(0,Math.min(1,progress))).toFixed(1)} km travelled of ${(roadKm??total).toFixed(1)} km · demo progress`: `Road distance ${roadKm?`${roadKm.toFixed(1)} km`:`~${total.toFixed(1)} km`}`}</span></div>
+    <div className="delivery-pickup-time">{tracking&&pickedUp?"Picked up · courier is on the way":`Pickup estimate · about ${dish.prep_minutes} min for restaurant preparation`}</div>
+    <div className="delivery-map-foot"><span>◷ {tracking?`~${estimate} min total estimate (${dish.prep_minutes} min prep + ${travel} min travel)`: `${dish.prep_minutes} min prep + ${travel} min travel estimate`}</span><span>{tracking?`${((roadKm??total)*Math.max(0,Math.min(1,progress))).toFixed(1)} km travelled of ${(roadKm??total).toFixed(1)} km · demo progress`: `Road distance ${roadKm?`${roadKm.toFixed(1)} km`:`~${total.toFixed(1)} km`}`}</span></div>
     <p className="map-disclaimer">{mapStateLabel}. ETA uses menu prep time plus the saved delivery distance. Courier movement is a demo simulation; this app is not connected to a rider GPS or live traffic feed. Demo order stages move faster than a real delivery.</p>
     <a className="delivery-route-link" href={routeUrl} target="_blank" rel="noreferrer">{dish.destination_exact?"Open restaurant-to-address route in OpenStreetMap ↗":"Open restaurant pin in OpenStreetMap ↗"}</a>
   </section>;

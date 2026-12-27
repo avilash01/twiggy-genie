@@ -25,6 +25,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .map-route-progress{stroke:#e76538;stroke-width:4;stroke-dasharray:0 100;transition:stroke-dasharray .4s ease}
 .map-pin{stroke:#fff;stroke-width:2}.map-pin.pickup{fill:#2f7d62}.map-pin.dropoff{fill:#e76538}.map-courier{fill:#302b25;stroke:#fff;stroke-width:3}
 .delivery-map-foot{font-size:12px;color:#514b43}.map-disclaimer{font-size:10px;color:#867d70;margin:7px 0 0}
+.delivery-pickup-time{margin:7px 0 5px;padding:8px 10px;border-radius:9px;background:#f5efe5;color:#315d45;font-size:12px;font-weight:700}
 .restaurant-map-panel{background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
 .commerce-filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.commerce-filters select{height:35px;max-width:none;font-size:12px}.commerce-filters .chip{height:35px}
 .restaurant-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}

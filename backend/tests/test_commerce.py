@@ -122,6 +122,16 @@ def test_genie_constraints():
     assert not suitable({**item,"eta":31},plan,profile)
     assert not suitable({**item,"veg_type":"nonveg"},plan,profile)
 
+def test_named_dish_allergy_is_avoided_but_unknown_ingredient_is_not_guessed():
+    from twiggy.agent import guard_constraints
+    plan=Constraints(diet=None,allergens=[],unknown_allergen=False,spicy=False)
+    plan=guard_constraints(plan,"I have an allergy of dosa so don't add it")
+    assert plan.avoid_terms==["dosa"]
+    assert not plan.unknown_allergen
+    plan=guard_constraints(Constraints(diet=None,allergens=[],unknown_allergen=False,spicy=False),
+                           "I am allergic to sesame")
+    assert plan.unknown_allergen
+
 def test_expired_token_and_constraint_guard(client,accounts):
     import jwt
     from datetime import datetime, timedelta, timezone
