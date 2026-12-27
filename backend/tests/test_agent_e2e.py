@@ -56,7 +56,7 @@ def test_provider_to_mcp_to_postgres(client,accounts):
             r=http.post(base+"/api/chat",headers=a,json={"text":"Order spicy vegetarian, no peanuts"})
             assert r.status_code==200
             events=[json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
-            assert [e["tool"] for e in events if "tool" in e]==["search_restaurants","get_menu","add_to_cart","preview_order"]
+            assert [e["tool"] for e in events if "tool" in e]==["view_cart","search_restaurants","get_menu","add_to_cart","preview_order"]
             assert events[-1].get("done"),events[-1]
             cart=http.get(base+"/api/cart",headers=a).json()
             assert cart["items"] and cart["items"][0]["spice_level"]>=4 and cart["total"]<=500
