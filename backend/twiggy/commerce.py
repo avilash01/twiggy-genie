@@ -15,21 +15,28 @@ def allowed(item, p):
     if p.allergens and not item.allergen_known: return False
     if set(p.allergens) & {a.id for a in item.allergens}: return False
     return p.diet == "nonveg" or (p.diet == "veg" and item.veg_type == "veg") or (p.diet == "jain" and item.veg_type == "veg" and item.jain_friendly) or (p.diet == "eggetarian" and item.veg_type != "nonveg")
-def eta(item,p):
-    r=item.restaurant
+def route_distance(r,p):
     lat,lng = (p.lat,p.lng) if p.lat is not None else CENTERS.get(p.city,CENTERS["Bengaluru"])
     rad=math.radians
     a=math.sin(rad(lat-r.lat)/2)**2+math.cos(rad(r.lat))*math.cos(rad(lat))*math.sin(rad(lng-r.lng)/2)**2
-    distance=6371*2*math.asin(min(1,math.sqrt(a)))
+    return 6371*2*math.asin(min(1,math.sqrt(a))),lat,lng
+def eta(item,p):
+    r=item.restaurant
+    distance,_,_=route_distance(r,p)
     return item.prep_minutes + math.ceil(distance*3+5)
 def restaurant_json(r):
     return {k:getattr(r,k) for k in ("id","name","city","cuisine","description","lat","lng","rating","open_hours","is_open","price_band")}
 def item_json(i,p):
+    distance,destination_lat,destination_lng=route_distance(i.restaurant,p)
+    travel_minutes=math.ceil(distance*3+5)
     return {"id":i.id,"restaurant_id":i.restaurant_id,"name":i.name,"veg_type":i.veg_type,
             "jain_friendly":i.jain_friendly,"spice_level":i.spice_level,"allergens":[a.id for a in i.allergens],
             "price":float(i.price),"prep_minutes":i.prep_minutes,"rating":i.rating,
             "allergen_known":i.allergen_known,
-            "available":i.available and i.restaurant.is_open and i.restaurant.city==p.city and allowed(i,p),"eta":eta(i,p)}
+            "available":i.available and i.restaurant.is_open and i.restaurant.city==p.city and allowed(i,p),"eta":i.prep_minutes+travel_minutes,
+            "distance_km":round(distance,1),"travel_minutes":travel_minutes,
+            "restaurant_lat":i.restaurant.lat,"restaurant_lng":i.restaurant.lng,
+            "destination_lat":destination_lat,"destination_lng":destination_lng,"destination_exact":p.lat is not None}
 def search(db,p, cuisine=None,max_price=None,rating=None,max_eta=None,veg=None,open_only=None,dish_query=None,restaurant_name=None):
     rows=db.scalars(select(Restaurant).where(Restaurant.city==p.city)).all()
     items_by_restaurant={r.id:[] for r in rows}
@@ -44,7 +51,11 @@ def search(db,p, cuisine=None,max_price=None,rating=None,max_eta=None,veg=None,o
         items=items_by_restaurant[r.id]
         terms=[w.rstrip("s") for w in (dish_query or "").lower().split()]
         matches=[i for i in items if i.available and allowed(i,p) and all(w in i.name.lower() for w in terms) and (not max_price or i.price<=max_price) and (veg is None or (i.veg_type=="veg")==veg) and (not max_eta or eta(i,p)<=max_eta)]
-        if matches: result.append({**restaurant_json(r),"matching":len(matches),"veg_matching":sum(i.veg_type=="veg" for i in matches),"min_eta":min(eta(i,p) for i in matches)})
+        if matches:
+            distance,_,_=route_distance(r,p)
+            result.append({**restaurant_json(r),"matching":len(matches),"veg_matching":sum(i.veg_type=="veg" for i in matches),
+                           "min_eta":min(eta(i,p) for i in matches),"distance_km":round(distance,1),
+                           "travel_minutes":math.ceil(distance*3+5)})
     return result
 def menu(db,p,id):
     r=db.get(Restaurant,id)
@@ -131,13 +142,19 @@ def place(db,uid,id,extra=False):
     db.execute(delete(CartItem).where(CartItem.user_id==uid)); db.flush()
     return status(db,o)
 def status(db,o):
+    elapsed_seconds=max(0,(now()-o.created).total_seconds())
     if o.status!="CANCELLED":
         stages=["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"]
-        elapsed=max(0,int((now()-o.created).total_seconds()//15))
+        elapsed=max(0,int(elapsed_seconds//15))
         target=min(4,elapsed); current=stages.index(o.status)
         for stage in stages[current+1:target+1]:
             o.status=stage;db.add(StatusHistory(order_id=o.id,status=stage))
-    return {**order_json(o),"items":[i.snapshot for i in o.items]}
+    progress=1.0 if o.status=="DELIVERED" else (min(1.0,max(0.0,(elapsed_seconds-45)/15)) if o.status=="OUT_FOR_DELIVERY" else 0.0)
+    route_distance_km=float(o.items[0].snapshot.get("distance_km",0)) if o.items else 0.0
+    return {**order_json(o),"items":[i.snapshot for i in o.items],
+            "delivery_distance_km":route_distance_km,"distance_travelled_km":round(route_distance_km*progress,1),
+            "delivery_progress":round(progress,3),
+            "travel_minutes":int(o.items[0].snapshot.get("travel_minutes",0)) if o.items else 0}
 def get_order(db,uid,id, cancel=False):
     o=db.scalar(select(Order).where(Order.id==id,Order.user_id==uid).with_for_update())
     if not o: fail("Order not found",404)

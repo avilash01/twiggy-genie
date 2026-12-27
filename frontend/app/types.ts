@@ -1,10 +1,11 @@
 export type Diet = "veg" | "jain" | "eggetarian" | "nonveg";
 export type Profile = {city:string;diet:Diet;allergens:string[];budget:number;address:string;lat:number|null;lng:number|null};
-export type Restaurant = {id:string;name:string;city:string;cuisine:string;description:string;rating:number;is_open:boolean;min_eta:number|null};
-export type Dish = {id:string;restaurant_id:string;name:string;veg_type:string;jain_friendly:boolean;spice_level:number;allergens:string[];price:number;prep_minutes:number;rating:number;eta:number;available:boolean;quantity?:number;restaurant?:string};
+export type Restaurant = {id:string;name:string;city:string;cuisine:string;description?:string;rating:number;is_open:boolean;min_eta:number|null;distance_km:number;travel_minutes:number;lat:number;lng:number};
+export type RestaurantLocation = Pick<Restaurant,"id"|"name"|"city"|"cuisine"|"rating"|"is_open"|"lat"|"lng">;
+export type Dish = {id:string;restaurant_id:string;name:string;veg_type:string;jain_friendly:boolean;spice_level:number;allergens:string[];price:number;prep_minutes:number;rating:number;eta:number;distance_km:number;travel_minutes:number;restaurant_lat:number;restaurant_lng:number;destination_lat:number;destination_lng:number;destination_exact:boolean;available:boolean;quantity?:number;restaurant?:string};
 export type Cart = {items:Dish[];subtotal:number;delivery_fee:number;tax:number;total:number};
-export type Order = Cart & {id:string;created:number;status:string};
-export type Bootstrap = {profile:Profile;cities:string[];restaurants:Restaurant[];cart:Cart;orders:Order[];agent_mode:string};
+export type Order = Cart & {id:string;created:number;status:string;delivery_distance_km:number;distance_travelled_km:number;delivery_progress:number;travel_minutes:number};
+export type Bootstrap = {profile:Profile;cities:string[];restaurants:Restaurant[];map_restaurants:RestaurantLocation[];cart:Cart;orders:Order[];agent_mode:string};
 export type Menu = {restaurant:Restaurant;dishes:Dish[]};
 export type Tool = {name:string;description?:string;inputSchema:Record<string,unknown>};
 export type ChatEntry = {role:"user"|"assistant";text:string};

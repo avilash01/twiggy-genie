@@ -8,7 +8,8 @@
 | M4 Genie | Groq constraint extraction, bounded MCP searches, cart edits and less-spicy swaps. Chat previews require yes before ordering and a second yes above ₹2,000. |
 | M5 Guardrails | Diet and listed allergens checked by commerce code. Agent checks request constraints and budget. Descriptions are removed from MCP responses. |
 | M6 Evals | Real-provider runner for the supplied intents. See `docs/EVALUATION.md` and `docs/eval-results.json` for results and limitations. |
-| G1–G3 | SSE chat and tool traces, order history and status events. The orders page also polls for updates. |
+| G1–G3 | Readable streamed tool traces, order-history recall for “usual”, and authenticated SSE order updates surfaced in Genie and the Orders screen. |
+| Voice and Hinglish | Browser speech input and spoken replies, with English and Hindi/Hinglish voice modes. Requests still use the guarded Genie checkout flow. |
 | Engineering | PostgreSQL migrations, automated tests, GitHub Actions, deployment and MCP documentation. |
 
-The dataset provides listed labels only. It cannot establish ingredient completeness or cross-contact safety. Voice ordering, Hinglish-specific handling and shared group orders are not implemented.
+The dataset provides listed labels only. It cannot establish ingredient completeness or cross-contact safety. Shared group orders and weather-based suggestions are not implemented. Voice recognition depends on browser support and microphone permission. Restaurant coordinates are supplied by the dataset; delivery-route distances and progress are estimates.

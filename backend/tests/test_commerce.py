@@ -29,8 +29,13 @@ def test_discovery_filters_cart_and_status(client,accounts):
     a,_,_,_=accounts
     boot=client.get("/api/bootstrap",headers=a).json()
     assert boot["restaurants"] and all(r["city"]==boot["profile"]["city"] for r in boot["restaurants"])
+    assert len(boot["map_restaurants"])==120
+    assert all(isinstance(r["lat"],float) and isinstance(r["lng"],float) for r in boot["map_restaurants"])
     menu=client.get("/api/menu",params={"id":"R001"},headers=a).json()
     assert menu["dishes"][0]["id"]=="D0001"
+    dish=menu["dishes"][0]
+    assert dish["distance_km"]>0 and dish["travel_minutes"]>=5
+    assert dish["eta"]==dish["prep_minutes"]+dish["travel_minutes"]
     p={**boot["profile"],"allergens":["peanut"],"diet":"veg"}
     assert client.post("/api/profile",headers=a,json=p).status_code==200
     dishes=client.get("/api/menu",params={"id":"R001"},headers=a).json()["dishes"]

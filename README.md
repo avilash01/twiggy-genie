@@ -57,11 +57,15 @@ OPENAI_API_KEY and OPENAI_MODEL enable Genie. OPENAI_BASE_URL optionally selects
 
 - Original 120 restaurants and 3,000 dishes seeded with their IDs, dietary labels and listed allergens.
 - Restaurant discovery, menus, profile filters, cart quantities, server-calculated fees and taxes, checkout and simulated tracking.
+- City map with all 120 exact restaurant coordinates, a city selector, exact pin details and an OpenStreetMap link. It needs no map API key. Delivery distance is a straight-line estimate; travel minutes use the documented simulator formula and are not road-routing data.
+- Delivery map on each order with simulated kilometres travelled and progress. Add latitude and longitude in your delivery profile to estimate to your saved destination; otherwise the city center is used.
 - Bcrypt password hashing, expiring JWTs, logout revocation and account-scoped records.
 - Nine MCP tools with structured results. Genie calls the same authenticated HTTP tools.
-- Streamed model responses and tool results, account chat history and an authenticated MCP server for external clients.
+- Streamed model responses and readable Genie activity, account chat history and an authenticated MCP server for external clients.
+- Live order changes arrive over the authenticated SSE endpoint and update Genie and the Orders screen. Genie can recall your last matching order with “my usual” or “same as last time”, then checks the current menu and account restrictions.
+- Voice ordering through browser speech recognition plus spoken replies through browser text-to-speech. English and Hindi/Hinglish voice modes are available in browsers that support speech recognition; microphone permission is required. Voice requests use the same account profile, server checks and explicit checkout confirmation as typed chat.
 - Chat presents a cart preview and waits for yes. Totals above ₹2,000 require a second yes. Expiring, consumed previews prevent duplicate orders.
-- Restaurant descriptions are excluded from MCP results and never used as agent instructions.
+- Diet and listed allergens are enforced by the commerce service on discovery and cart writes. Unknown allergen details are rejected when allergy restrictions apply. Restaurant descriptions are excluded from agent tool context and never used as instructions.
 
 ## Dataset and evaluation
 
@@ -78,6 +82,8 @@ The prices above are USD per million tokens for GPT-OSS 20B. Adjust them for the
 Latest live-provider evaluation on all 40 supplied intents returned **40/40 task checks passed**, **0 observed constraint violations**, **1.75 average MCP tool calls**, **4.384 seconds average latency**, and **$0.003647 estimated provider cost**. See [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/eval-results.json](docs/eval-results.json) for per-intent results and limitations.
 
 The source dataset does not contain full ingredient or cross-contact information. Listed dietary and allergen labels cannot guarantee medical safety.
+
+Voice availability depends on the visitor’s browser and its installed speech services. Restaurant locations are the supplied dataset coordinates; delivery travel time and travelled distance are simulated.
 
 ## Tests
 

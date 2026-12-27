@@ -19,6 +19,17 @@ export async function streamChat(text:string,onEvent:(event:{word?:string;tool?:
     let i;while((i=buffer.indexOf("\n\n"))>=0){const frame=buffer.slice(0,i);buffer=buffer.slice(i+2);
       const line=frame.split("\n").find(x=>x.startsWith("data: "));if(line)onEvent(JSON.parse(line.slice(6)));}}
 }
+export async function streamOrderEvents(signal:AbortSignal,onOrder:(event:{id:string;status:string})=>void){
+  const res=await fetch(base+"/api/events",{headers:{Authorization:"Bearer "+getToken()},signal});
+  if(!res.ok)throw Error("Live order updates unavailable");
+  const reader=res.body?.getReader();if(!reader)throw Error("Live order updates unavailable");
+  const decoder=new TextDecoder();let buffer="";
+  while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+    let i;while((i=buffer.indexOf("\n\n"))>=0){const frame=buffer.slice(0,i);buffer=buffer.slice(i+2);
+      const kind=frame.split("\n").find(x=>x.startsWith("event: "))?.slice(7);
+      const line=frame.split("\n").find(x=>x.startsWith("data: "));
+      if(kind==="order"&&line)onOrder(JSON.parse(line.slice(6)));}}
+}
 export async function mcpRpc(method:string,params?:unknown){
   const res=await fetch(base+"/mcp",{method:"POST",headers:{Authorization:"Bearer "+getToken(),"Content-Type":"application/json",
     Accept:"application/json, text/event-stream","MCP-Protocol-Version":"2025-03-26"},

@@ -90,7 +90,9 @@ def logout(user: User=Depends(current_user),db: Session=Depends(db_session)):
 def bootstrap(user: User=Depends(current_user),db: Session=Depends(db_session)):
     p=db.get(Profile,user.id)
     orders=db.scalars(select(Order).where(Order.user_id==user.id).order_by(Order.created.desc())).all()
+    map_restaurants=db.scalars(select(Restaurant).order_by(Restaurant.city,Restaurant.name)).all()
     result={"profile":profile_json(p),"cities":list(c.CENTERS),"restaurants":c.search(db,p),
+            "map_restaurants":[{k:getattr(r,k) for k in ("id","name","city","cuisine","lat","lng","rating","is_open")} for r in map_restaurants],
             "cart":c.cart(db,user.id),"orders":[c.status(db,o) for o in orders],"agent_mode":"llm" if os.environ.get("OPENAI_API_KEY") else "unconfigured"}
     db.commit()
     return result
