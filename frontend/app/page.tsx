@@ -72,6 +72,10 @@ function CartPanel({cart,change,review}:{cart:Cart;change:(id:string,q:number)=>
 }
 function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMinutes,tracking=false,etaMinutes,orderCreated,orderStatus}:{dish:Dish;city:string;progress?:number;distanceTravelled?:number;distance?:number;travelMinutes?:number;tracking?:boolean;etaMinutes?:number;orderCreated?:number;orderStatus?:string}){
   const [clockNow,setClockNow]=useState(()=>Date.now());
+  const [roadKm,setRoadKm]=useState<number|null>(null);
+  const mapElement=useRef<HTMLDivElement|null>(null);
+  const mapState=useRef<{map:any;route:any;courier:any;coordinates:[number,number][]}|null>(null);
+  const [mapStateLabel,setMapStateLabel]=useState("Loading street map…");
   useEffect(()=>{
     if(!tracking||orderStatus==="DELIVERED"||orderStatus==="CANCELLED")return;
     const timer=window.setInterval(()=>setClockNow(Date.now()),15000);
@@ -86,19 +90,64 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
   const routeUrl=dish.destination_exact
     ?`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${dish.restaurant_lat},${dish.restaurant_lng};${dish.destination_lat},${dish.destination_lng}`
     :`https://www.openstreetmap.org/?mlat=${dish.restaurant_lat}&mlon=${dish.restaurant_lng}#map=15/${dish.restaurant_lat}/${dish.restaurant_lng}`;
-  const courierX=42+Math.max(0,Math.min(1,progress))*226;
+  useEffect(()=>{
+    let cancelled=false;
+    const loadMap=async()=>{
+      if(!mapElement.current)return;
+      const w=window as Window&{L?:any};
+      if(!document.querySelector("link[data-twiggy-leaflet]")){
+        const link=document.createElement("link");link.rel="stylesheet";link.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";link.dataset.twiggyLeaflet="true";document.head.appendChild(link);
+      }
+      if(!w.L){
+        await new Promise<void>((resolve,reject)=>{
+          const existing=document.querySelector<HTMLScriptElement>("script[data-twiggy-leaflet]");
+          if(existing){existing.addEventListener("load",()=>resolve(),{once:true});existing.addEventListener("error",()=>reject(new Error("Map library failed to load")),{once:true});return;}
+          const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.async=true;script.dataset.twiggyLeaflet="true";script.onload=()=>resolve();script.onerror=()=>reject(new Error("Map library failed to load"));document.head.appendChild(script);
+        });
+      }
+      if(cancelled||!mapElement.current)return;
+      const L=(window as unknown as {L:any}).L;
+      const start:[number,number]=[dish.restaurant_lat,dish.restaurant_lng];
+      const end:[number,number]=dish.destination_exact?[dish.destination_lat,dish.destination_lng]:[dish.destination_lat,dish.destination_lng];
+      const map=L.map(mapElement.current,{zoomControl:true,scrollWheelZoom:false,attributionControl:true});
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+      const route=L.polyline([start,end],{color:"#e76538",weight:5,opacity:.85,dashArray:"8 7"}).addTo(map);
+      const pin=(label:string,color:string,courier=false)=>L.divIcon({className:courier?"delivery-map-icon courier-map-icon":"delivery-map-icon",html:`<span style="--pin-color:${color}">${label}</span>`,iconSize:[32,32],iconAnchor:[16,16]});
+      L.marker(start,{icon:pin("R","#2f7d62")}).addTo(map).bindPopup("Restaurant pickup");
+      L.marker(end,{icon:pin("H","#e76538")}).addTo(map).bindPopup(dish.destination_exact?"Delivery address":"Approximate city-center drop-off");
+      const courier=L.marker(start,{icon:pin("●","#29251f",true),zIndexOffset:1000}).addTo(map).bindPopup("Courier · simulated demo position");
+      map.fitBounds(route.getBounds(),{padding:[25,25],maxZoom:14});
+      mapState.current={map,route,courier,coordinates:[start,end]};
+      setMapStateLabel("Finding a road route…");
+      try{
+        const url=`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson&steps=false`;
+        const response=await fetch(url);if(!response.ok)throw new Error("Road routing unavailable");
+        const data=await response.json();const coords=data.routes?.[0]?.geometry?.coordinates;
+        if(!Array.isArray(coords)||coords.length<2)throw new Error("No road route returned");
+        const points:[number,number][]=coords.map((point:number[])=>[point[1],point[0]]);
+        if(cancelled)return;
+        route.setLatLngs(points);map.fitBounds(route.getBounds(),{padding:[25,25],maxZoom:14});mapState.current.coordinates=points;
+        setRoadKm(Number(data.routes[0].distance)/1000||null);
+        setMapStateLabel("Road route · demo courier position");
+      }catch{if(!cancelled)setMapStateLabel("Road routing unavailable · showing pickup and drop-off");}
+    };
+    loadMap().catch(()=>{if(!cancelled)setMapStateLabel("Street map unavailable");});
+    return()=>{cancelled=true;mapState.current?.map.remove();mapState.current=null;};
+  },[dish.id]);
+  useEffect(()=>{
+    const state=mapState.current;if(!state)return;
+    const points=state.coordinates,amount=delivered?1:Math.max(0,Math.min(1,progress));
+    let total=0;const lengths:number[]=[0];
+    for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];const d=Math.hypot((b[0]-a[0])*111,(b[1]-a[1])*111*Math.cos(a[0]*Math.PI/180));total+=d;lengths.push(total);}
+    const target=total*amount;let index=1;while(index<lengths.length-1&&lengths[index]<target)index++;
+    const a=points[index-1],b=points[index],span=Math.max(.000001,lengths[index]-lengths[index-1]),fraction=Math.max(0,Math.min(1,(target-lengths[index-1])/span));
+    state.courier.setLatLng([a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction]);
+  },[progress,delivered,mapStateLabel]);
   return <section className="delivery-map" aria-label={`${tracking?"Delivery progress":"Estimated delivery route"} in ${city}`}>
-    <div className="delivery-map-head"><div><div className="kicker">{tracking?"ESTIMATED ARRIVAL":"DELIVERY ROUTE"}</div><strong>{tracking?(delivered?"Delivered":cancelled?"Cancelled":expectedAt?`Arrives by ${new Date(expectedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:`About ${estimate} min`):`${total.toFixed(1)} km estimated distance`}</strong>{tracking&&!delivered&&!cancelled&&<span className="eta-countdown">About {remaining} min away</span>}{tracking&&<span className="delivery-stage">{orderStatus?.replaceAll("_"," ")||"Order placed"}</span>}</div><span className="map-city">{city}</span></div>
-    <div className="map-canvas"><svg viewBox="0 0 310 148" role="img" aria-label={`Schematic route from ${dish.restaurant} to your delivery address`}>
-      <path className="map-road" d="M-8 32 C50 10 72 62 124 39 S211 18 318 44M-5 111 C43 88 90 127 140 99 S230 86 319 116M77 -4 C95 32 62 74 88 151M216 -5 C190 35 234 72 207 153M-5 71 C45 50 81 87 135 66 S240 51 315 77"/>
-      <path className="map-route-base" d="M34 107 C77 107 73 43 121 52 S176 105 207 77 S243 44 276 42"/>
-      <path className="map-route-progress" pathLength="100" style={{strokeDasharray:`${Math.max(0,Math.min(1,progress))*100} 100`}} d="M34 107 C77 107 73 43 121 52 S176 105 207 77 S243 44 276 42"/>
-      <circle className="map-pin pickup" cx="34" cy="107" r="8"/><circle className="map-pin dropoff" cx="276" cy="42" r="8"/>
-      {tracking&&progress>0&&progress<1&&<circle className="map-courier" cx={courierX} cy="75" r="6"/>}
-      <text x="15" y="134">Restaurant</text><text x="209" y="25">{dish.destination_exact?"Your address":"City center"}</text>
-    </svg></div>
-    <div className="delivery-map-foot"><span>◷ {tracking?`~${estimate} min total estimate (${travel} min travel)`: `${travel} min travel estimate`}</span><span>{tracking?`${distanceTravelled.toFixed(1)} km travelled of ${total.toFixed(1)} km · demo progress`:"ETA includes kitchen prep time"}</span></div>
-    <p className="map-disclaimer">ETA uses menu prep time plus a straight-line distance estimate{dish.destination_exact?" to your saved coordinates":" to the city center; add coordinates in your profile for a more precise estimate"}. It does not include live traffic or courier GPS. Demo order stages move faster than a real delivery.</p>
+    <div className="delivery-map-head"><div><div className="kicker">{tracking?"ESTIMATED ARRIVAL":"DELIVERY ROUTE"}</div><strong>{tracking?(delivered?"Delivered":cancelled?"Cancelled":expectedAt?`Arrives by ${new Date(expectedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:`About ${estimate} min`):`${roadKm?roadKm.toFixed(1):total.toFixed(1)} km ${roadKm?"road distance":"estimated distance"}`}</strong>{tracking&&!delivered&&!cancelled&&<span className="eta-countdown">About {remaining} min away</span>}{tracking&&<span className="delivery-stage">{orderStatus?.replaceAll("_"," ")||"Order placed"}</span>}</div><span className="map-city">{city}</span></div>
+    <div className="map-canvas street-map" ref={mapElement} role="img" aria-label={`Street map route from ${dish.restaurant} to ${dish.destination_exact?"your delivery address":"the approximate city center"}`} />
+    <div className="delivery-map-foot"><span>◷ {tracking?`~${estimate} min total estimate (${travel} min travel)`: `${travel} min travel estimate`}</span><span>{tracking?`${((roadKm??total)*Math.max(0,Math.min(1,progress))).toFixed(1)} km travelled of ${(roadKm??total).toFixed(1)} km · demo progress`: `Road distance ${roadKm?`${roadKm.toFixed(1)} km`:`~${total.toFixed(1)} km`}`}</span></div>
+    <p className="map-disclaimer">{mapStateLabel}. ETA uses menu prep time plus the saved delivery distance. Courier movement is a demo simulation; this app is not connected to a rider GPS or live traffic feed. Demo order stages move faster than a real delivery.</p>
     <a className="delivery-route-link" href={routeUrl} target="_blank" rel="noreferrer">{dish.destination_exact?"Open restaurant-to-address route in OpenStreetMap ↗":"Open restaurant pin in OpenStreetMap ↗"}</a>
   </section>;
 }
