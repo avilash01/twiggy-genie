@@ -70,11 +70,25 @@ function CartPanel({cart,change,review}:{cart:Cart;change:(id:string,q:number)=>
       <div className="total"><strong>Total</strong><strong>₹{cart.total}</strong></div>
       <button className="primary wide" onClick={review}>Review order →</button></>}</section>;
 }
-function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMinutes,tracking=false}:{dish:Dish;city:string;progress?:number;distanceTravelled?:number;distance?:number;travelMinutes?:number;tracking?:boolean}){
+function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMinutes,tracking=false,etaMinutes,orderCreated,orderStatus}:{dish:Dish;city:string;progress?:number;distanceTravelled?:number;distance?:number;travelMinutes?:number;tracking?:boolean;etaMinutes?:number;orderCreated?:number;orderStatus?:string}){
+  const [clockNow,setClockNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!tracking||orderStatus==="DELIVERED"||orderStatus==="CANCELLED")return;
+    const timer=window.setInterval(()=>setClockNow(Date.now()),15000);
+    return ()=>window.clearInterval(timer);
+  },[tracking,orderStatus]);
   const total=distance??dish.distance_km,travel=travelMinutes??dish.travel_minutes;
+  const estimate=etaMinutes??dish.eta;
+  const expectedAt=orderCreated?orderCreated+estimate*60000:undefined;
+  const remaining=expectedAt?Math.max(0,Math.ceil((expectedAt-clockNow)/60000)):estimate;
+  const delivered=orderStatus==="DELIVERED";
+  const cancelled=orderStatus==="CANCELLED";
+  const routeUrl=dish.destination_exact
+    ?`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${dish.restaurant_lat},${dish.restaurant_lng};${dish.destination_lat},${dish.destination_lng}`
+    :`https://www.openstreetmap.org/?mlat=${dish.restaurant_lat}&mlon=${dish.restaurant_lng}#map=15/${dish.restaurant_lat}/${dish.restaurant_lng}`;
   const courierX=42+Math.max(0,Math.min(1,progress))*226;
   return <section className="delivery-map" aria-label={`${tracking?"Delivery progress":"Estimated delivery route"} in ${city}`}>
-    <div className="delivery-map-head"><div><div className="kicker">{tracking?"LIVE DELIVERY":"DELIVERY ROUTE"}</div><strong>{tracking?`${distanceTravelled.toFixed(1)} of ${total.toFixed(1)} km travelled`:`${total.toFixed(1)} km estimated distance`}</strong></div><span className="map-city">{city}</span></div>
+    <div className="delivery-map-head"><div><div className="kicker">{tracking?"ESTIMATED ARRIVAL":"DELIVERY ROUTE"}</div><strong>{tracking?(delivered?"Delivered":cancelled?"Cancelled":expectedAt?`Arrives by ${new Date(expectedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:`About ${estimate} min`):`${total.toFixed(1)} km estimated distance`}</strong>{tracking&&!delivered&&!cancelled&&<span className="eta-countdown">About {remaining} min away</span>}{tracking&&<span className="delivery-stage">{orderStatus?.replaceAll("_"," ")||"Order placed"}</span>}</div><span className="map-city">{city}</span></div>
     <div className="map-canvas"><svg viewBox="0 0 310 148" role="img" aria-label={`Schematic route from ${dish.restaurant} to your delivery address`}>
       <path className="map-road" d="M-8 32 C50 10 72 62 124 39 S211 18 318 44M-5 111 C43 88 90 127 140 99 S230 86 319 116M77 -4 C95 32 62 74 88 151M216 -5 C190 35 234 72 207 153M-5 71 C45 50 81 87 135 66 S240 51 315 77"/>
       <path className="map-route-base" d="M34 107 C77 107 73 43 121 52 S176 105 207 77 S243 44 276 42"/>
@@ -83,8 +97,9 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
       {tracking&&progress>0&&progress<1&&<circle className="map-courier" cx={courierX} cy="75" r="6"/>}
       <text x="15" y="134">Restaurant</text><text x="209" y="25">{dish.destination_exact?"Your address":"City center"}</text>
     </svg></div>
-    <div className="delivery-map-foot"><span>◷ {travel} min travel estimate</span><span>{tracking?`${Math.round(progress*100)}% of simulated delivery`:"ETA includes kitchen prep time"}</span></div>
-    <p className="map-disclaimer">Distance is a straight-line estimate{dish.destination_exact?" to your saved coordinates":" to the city center; add coordinates in your profile for a more precise estimate"}. Delivery progress follows the order simulator.</p>
+    <div className="delivery-map-foot"><span>◷ {tracking?`~${estimate} min total estimate (${travel} min travel)`: `${travel} min travel estimate`}</span><span>{tracking?`${distanceTravelled.toFixed(1)} km travelled of ${total.toFixed(1)} km · demo progress`:"ETA includes kitchen prep time"}</span></div>
+    <p className="map-disclaimer">ETA uses menu prep time plus a straight-line distance estimate{dish.destination_exact?" to your saved coordinates":" to the city center; add coordinates in your profile for a more precise estimate"}. It does not include live traffic or courier GPS. Demo order stages move faster than a real delivery.</p>
+    <a className="delivery-route-link" href={routeUrl} target="_blank" rel="noreferrer">{dish.destination_exact?"Open restaurant-to-address route in OpenStreetMap ↗":"Open restaurant pin in OpenStreetMap ↗"}</a>
   </section>;
 }
 function RestaurantMap({places,cities,initialCity}:{places:RestaurantLocation[];cities:string[];initialCity:string}){
@@ -184,7 +199,7 @@ export default function Home(){
     {page==="orders"?<section><div className="page-heading"><div className="kicker">YOUR ACTIVITY</div><h2>Orders</h2></div>
       {data.orders.length?data.orders.map(o=><article className="order-card" key={o.id}><div className="total"><b>Order {o.id}</b><span className="status-pill">{o.status.replaceAll("_"," ")}</span></div>
         <p>{o.items.map(d=>(d.quantity||1)+" × "+d.name).join(", ")}</p><p>₹{o.total} · {new Date(o.created).toLocaleString()}</p>
-        {o.items[0]&&<DeliveryMap dish={o.items[0]} city={data.profile.city} tracking distance={o.delivery_distance_km} distanceTravelled={o.distance_travelled_km} travelMinutes={o.travel_minutes} progress={o.delivery_progress}/>}
+        {o.items[0]&&<DeliveryMap dish={o.items[0]} city={data.profile.city} tracking distance={o.delivery_distance_km} distanceTravelled={o.distance_travelled_km} travelMinutes={o.travel_minutes} progress={o.delivery_progress} etaMinutes={Math.max(0,...o.items.map(item=>item.eta))} orderCreated={o.created} orderStatus={o.status}/>}
         {!["CANCELLED","OUT_FOR_DELIVERY","DELIVERED"].includes(o.status)&&<button className="outline" onClick={()=>run(async()=>{await action("cancel_order",{order_id:o.id});await refresh();})}>Cancel order</button>}</article>):<p>No orders yet.</p>}</section>:
     <section>
       {page==="explore"&&<div className="hero"><div className="hero-copy"><span className="eyebrow">✦ TWIGGY GENIE</span><h1>Your next meal,<br/><em>made simple.</em></h1><p>Discover food or ask Genie to find a meal that fits.</p><button className="primary" onClick={()=>setPage("genie")}>✦ Ask Genie ↗</button></div>
