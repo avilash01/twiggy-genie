@@ -110,7 +110,7 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
       const start:[number,number]=[dish.restaurant_lat,dish.restaurant_lng];
       const end:[number,number]=dish.destination_exact?[dish.destination_lat,dish.destination_lng]:[dish.destination_lat,dish.destination_lng];
       const map=L.map(mapElement.current,{zoomControl:true,scrollWheelZoom:false,attributionControl:true});
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
       const route=L.polyline([start,end],{color:"#e76538",weight:5,opacity:.85,dashArray:"8 7"}).addTo(map);
       const pin=(label:string,color:string,courier=false)=>L.divIcon({className:courier?"delivery-map-icon courier-map-icon":"delivery-map-icon",html:`<span style="--pin-color:${color}">${label}</span>`,iconSize:[32,32],iconAnchor:[16,16]});
       L.marker(start,{icon:pin("R","#2f7d62")}).addTo(map).bindPopup("Restaurant pickup");
@@ -120,7 +120,7 @@ function DeliveryMap({dish,city,progress=0,distanceTravelled=0,distance,travelMi
       mapState.current={map,route,courier,coordinates:[start,end]};
       setMapStateLabel("Finding a road route…");
       try{
-        const url=`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson&steps=false`;
+        const url=`https://routing.openstreetmap.de/routed-car/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson&steps=false`;
         const response=await fetch(url);if(!response.ok)throw new Error("Road routing unavailable");
         const data=await response.json();const coords=data.routes?.[0]?.geometry?.coordinates;
         if(!Array.isArray(coords)||coords.length<2)throw new Error("No road route returned");
