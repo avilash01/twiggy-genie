@@ -2,6 +2,7 @@ services:
   - type: web
     name: twiggy-commerce
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     healthCheckPath: /health
@@ -27,3 +28,4 @@ services:
 databases:
   - name: twiggy-postgres
     databaseName: twiggy
+    plan: free
