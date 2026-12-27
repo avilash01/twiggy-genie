@@ -5,7 +5,7 @@ No public deployment has been verified. Hosting accounts and an LLM API key must
 ## Render
 
 1. Connect this repository to Render and create a Blueprint from render.yaml.
-2. Configure OPENAI_API_KEY as a secret. Select a supported OPENAI_MODEL if desired. Use a managed PostgreSQL instance.
+2. Configure OPENAI_API_KEY as a secret with your Groq key. The blueprint sets OPENAI_BASE_URL to the Groq endpoint and OPENAI_MODEL to openai/gpt-oss-120b. Use a managed PostgreSQL instance.
 3. Set CORS_ORIGINS and MCP_ALLOWED_ORIGINS to the exact HTTPS Vercel frontend origin. Set MCP_ALLOWED_HOSTS to the API hostname if it is not supplied by Render.
 4. Deploy the Docker service. Its startup runs Alembic and seeds the supplied catalog. The health endpoint is /health. Render provides DATABASE_URL and generates JWT_SECRET.
 5. Verify /health and authenticated /mcp over HTTPS. MCP clients send Authorization: Bearer TOKEN.

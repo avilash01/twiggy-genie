@@ -1,4 +1,4 @@
-import os, json, asyncio, re
+import os, json, asyncio, re, logging
 from types import SimpleNamespace
 from typing import Literal
 from pydantic import BaseModel, Field
@@ -69,10 +69,10 @@ def event(data): return "data: "+json.dumps(data,ensure_ascii=False)+"\n\n"
 
 async def stream_chat(uid, token, text):
     client=AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"],base_url=os.environ.get("OPENAI_BASE_URL") or None,
-                       timeout=25,max_retries=1)
+                       timeout=45,max_retries=1)
     model=os.environ.get("OPENAI_MODEL","gpt-4o-mini")
     try:
-      async with asyncio.timeout(120):
+      async with asyncio.timeout(180):
         with session_factory()() as db:
             history=db.scalars(select(ChatMessage).where(ChatMessage.user_id==uid).order_by(ChatMessage.created.desc()).limit(20)).all()
             history=[{"role":m.role,"content":m.text} for m in reversed(history)]
@@ -157,7 +157,9 @@ async def stream_chat(uid, token, text):
         with session_factory()() as db, db.begin():
             db.add_all([ChatMessage(user_id=uid,role="user",text=text),ChatMessage(user_id=uid,role="assistant",text=reply)])
         yield event({"done":True,"reply":reply})
-    except (Exception, asyncio.TimeoutError):
+    except Exception as error:
+        logging.getLogger("twiggy.agent").warning("Genie request failed: type=%s status=%s",
+            type(error).__name__, getattr(error,"status_code",None))
         # Never send provider errors, tokens or request bodies to the browser.
         yield event({"error":"Genie could not complete the request. Review your cart and try again."})
     finally:
