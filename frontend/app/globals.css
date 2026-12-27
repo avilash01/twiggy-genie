@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "./legacy.css";
+@import "./mobile.css";
+@import "./genie.css";
+dialog[open]{display:block;position:fixed;inset:0;margin:auto;z-index:20}
+dialog::backdrop{background:#29251f66}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;z-index:30;background:#29251f77;display:grid;place-items:center;padding:14px;backdrop-filter:blur(3px)}
+.dialog-card{position:relative;width:min(580px,100%);max-height:85vh;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 80px #29211942}
+.dialog-card h2{font-family:Georgia,serif;font-weight:500;font-size:29px;margin:0 35px 8px 0}
+.form-field textarea{font:inherit;background:white;border:1px solid var(--line);border-radius:9px;padding:10px}
+.notice{background:#fff2dc;border:1px solid #ebc59e;padding:10px 14px;border-radius:12px;margin-bottom:12px;cursor:pointer}

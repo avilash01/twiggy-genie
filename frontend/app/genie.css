@@ -1,0 +1,11 @@
+.genie-mode .hero,.genie-mode .discover{display:none}
+.genie-mode .content-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start}
+.genie-mode .side{display:contents}
+.genie-mode .chat-panel{grid-column:1;grid-row:1 / span 4;min-width:0}
+.genie-mode .side > .panel:not(.chat-panel){grid-column:2}
+.genie-mode .messages{height:clamp(300px,55vh,680px);max-height:none;overflow:auto}
+.genie-mode .bubble{max-width:85%}
+@media(max-width:740px){
+  .genie-mode .content-grid{display:flex;flex-direction:column}
+  .genie-mode .side > .panel{width:100%}
+}

@@ -2,3 +2,15 @@ node_modules/
 .env
 *.log
 runtime-data/
+.venv/
+.local-postgres/
+.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env.local
+.env.*.local
+*.sqlite*
+*.tsbuildinfo
+test-results/
+playwright-report/

@@ -1,47 +1,46 @@
 # Architecture
 
-```mermaid
+~~~mermaid
 flowchart LR
-  Web[Browser] --> API[Authenticated REST]
-  External[External MCP client] --> MCP[Streamable HTTP /mcp]
-  API --> Session[User-scoped session]
-  MCP --> Session
-  Session --> Genie[Genie]
-  Genie --> Planner[Optional LangChain planner]
-  Genie --> Bridge[SDK in-memory MCP client]
-  Bridge --> Tools[Shared MCP tool definitions]
-  MCP --> Tools
-  Tools --> Commerce[Commerce rules]
-  Commerce --> Dataset[Supplied JSON dataset]
-  Session --> SQLite[SQLite]
-```
+  Browser[Next.js / React / TypeScript] --> API[FastAPI REST]
+  Assistant[External MCP client] --> MCP[Streamable HTTP MCP]
+  API --> Genie[Genie streaming agent]
+  Genie --> LLM[OpenAI-compatible provider]
+  Genie --> MCP
+  MCP --> Commerce[Commerce service]
+  API --> Commerce
+  Commerce --> DB[(PostgreSQL)]
+  API --> Auth[JWT validation]
+  MCP --> Auth
+~~~
 
 ## Components
 
-`server.js` implements commerce, pricing, validation and simulated order status. `routes.js` handles authenticated REST and HTTP MCP requests. `mcp.js` defines strict tool schemas. `mcp-bridge.js` connects Genie to those same definitions using the official SDK. `agent.js` coordinates discovery, cart edits and confirmation. `llm.js` optionally extracts structured constraints through LangChain.
+The Next.js frontend uses TypeScript, Tailwind CSS and the migrated Twiggy visual assets. It retrieves all restaurant, cart and order data from FastAPI. FastAPI validates requests with Pydantic. SQLAlchemy manages PostgreSQL transactions. Alembic owns schema changes.
 
-## Authentication and data
+The Python MCP SDK exposes /mcp using stateless Streamable HTTP. Every request validates a bearer JWT and establishes a request-scoped principal. Tool schemas and REST actions share commerce functions. MCP result schemas expose structured result objects.
 
-Registration hashes passwords with bcrypt. Login issues a random bearer token whose SHA-256 digest and expiry are stored in SQLite. Every protected request resolves the token to a user ID. Sessions, previews and orders are scoped to that user. Preview IDs expire after five minutes and are invalidated by cart changes or a successful checkout.
+Genie extracts constraints through the configured provider, then streams model tool calls. It calls the actual MCP endpoint with the user's bearer token. It checks retrieved menu labels, estimated delivery, spice and the server-calculated cart total before adding. Genie cannot place or cancel orders. Provider errors stop the workflow and the UI asks the user to review the cart.
 
-| Table | Contents |
-|---|---|
-| users | ID, email, password hash |
-| tokens | Token digest, user ID, expiry |
-| profiles | User ID and delivery preferences |
-| carts | User ID and cart snapshot |
-| user_orders | User ID, order ID and order snapshot |
-| chat_messages | User ID, role, text and timestamp |
-| local_state, orders | Preserved legacy data |
+## Data model
 
-Restaurants and dishes are read from the supplied JSON files. The dataset supplies categorical dietary and allergen labels, without full ingredients or cross-contact verification. Restaurant descriptions are untrusted data and are not passed to the model.
+- users owns profiles, carts, previews, orders and chat_messages.
+- restaurants owns menu_items.
+- menu_items joins allergens, dietary_tags and ingredients through association tables. No ingredients are fabricated when absent from the source.
+- carts owns cart_items, keyed by user and menu item.
+- orders owns order_items and order_status_history. Order item snapshots preserve historical prices.
+- previews records the user, cart snapshot, expiry, approval and consumption state.
 
-## Tool and checkout flow
+The seed preserves supplied IDs and labels. PostgreSQL row locks serialize cart changes and checkout. A preview must be explicitly approved through the checkout confirmation endpoint before place_order can consume it. A unique preview reference prevents duplicate orders. Changes invalidate previews.
 
-Genie extracts constraints locally or through the optional model, searches through MCP, retrieves menus and adds a suitable dish through MCP. The UI receives real tool progress and the final structured results. A preview records the current server-calculated cart and total. Explicit confirmation triggers placement, which revalidates the cart and consumes the preview. The demo charges ₹29 delivery and 5% tax on food.
+## Authentication
+
+Registration hashes passwords with bcrypt. Login issues a 24-hour HS256 JWT with issuer, audience, expiry, token version and unique ID. Every protected request validates the signature and version. Logout increments the version, revoking all account tokens. Browser tokens live in session storage. Use HTTPS in production.
+
+## API
+
+REST routes include /api/auth/register, /api/auth/login, /api/auth/logout, /api/bootstrap, /api/profile, /api/search, /api/menu, /api/cart, /api/cart/update, /api/action, /api/checkout/confirm, /api/orders, /api/events, /api/chat and /api/chat/history. The optional /api/eval/token endpoint is disabled by default. /health checks database connectivity.
 
 ## Trade-offs
 
-The app retains Node.js, SQLite and browser JavaScript from the existing project. It does not implement the requested Next.js, FastAPI, PostgreSQL or JWT stack. Tokens are opaque and revocable. Sessions are cached in one process, so multiple replicas require transactional shared state and concurrency controls. The model is optional and only receives user text for constraint extraction. Status and delivery estimates are simulated.
-
-Legacy tables are preserved and never automatically assigned to a new account. Back up SQLite before migrating any legacy data.
+The dataset contains labels rather than complete ingredients or cross-contact assurances. Delivery estimates, fees and status progression are simulated. The status simulator advances on reads. Rate limiting is process-local and should move to a shared gateway for multiple replicas. Provider calls incur costs and send chat history to the configured provider. Browser session storage requires strong XSS protection.

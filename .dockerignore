@@ -1,0 +1,12 @@
+.git
+.venv
+.local-postgres
+.env
+.env.*
+**/.env*
+**/node_modules
+**/.next
+runtime-data
+**/__pycache__
+**/*.pyc
+frontend

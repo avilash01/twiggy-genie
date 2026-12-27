@@ -1,7 +1,7 @@
 # AI usage
 
-Codex assisted with implementation, tests, documentation and interface work. Review the code and test results before submission.
+Codex assisted with the original implementation and the migration to Next.js, FastAPI, PostgreSQL and JWT authentication. It also assisted with tests, UI work and documentation.
 
-At runtime, Genie uses local constraint parsing unless `TWIGGY_LLM_MODEL` and `OPENAI_API_KEY` are configured. The optional LangChain integration sends the user request to the configured OpenAI-compatible provider for structured constraint extraction. Commerce results and order actions are validated by the server and executed through MCP tools.
+At runtime Genie uses the configured OpenAI-compatible API for constraint extraction and streamed function calling. It sends the user's request and recent account chat history to that provider. The backend validates tool actions and never gives Genie a place_order tool.
 
-The automated provider test uses a local HTTP fixture. A real external model and hosted deployment have not been verified. Record any additional AI tools or manual changes used before submission.
+The automated end-to-end test uses a test-only provider-protocol fixture with real MCP and PostgreSQL. No external provider key was available during migration verification. A real provider response and hosted deployment remain unverified.
